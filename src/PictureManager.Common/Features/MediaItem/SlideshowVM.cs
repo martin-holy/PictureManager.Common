@@ -6,6 +6,7 @@ using PictureManager.Common.Features.MediaItem.Image;
 using PictureManager.Common.Features.MediaItem.Video;
 using PictureManager.Common.Localization;
 using System;
+using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -15,6 +16,8 @@ public enum SlideshowState { On, Paused, Stopped }
 
 public sealed class SlideshowVM : ObservableObject {
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "MediaItems.Slideshow.";
     public const string Start = _prefix + "Start.cmd";
     public const string Stop = _prefix + "Stop.cmd";
@@ -22,7 +25,7 @@ public sealed class SlideshowVM : ObservableObject {
     public const string TxtPlayPanoramicImages = _prefix + "ToolBar.txt.PlayPanoramicImages";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (Start, "Start slideshow"),
         (Stop, "Stop slideshow"),
         (TxtInterval, "Slideshow interval"),

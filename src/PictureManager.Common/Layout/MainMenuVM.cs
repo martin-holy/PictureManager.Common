@@ -12,12 +12,15 @@ using PictureManager.Common.Localization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Windows.Input;
 
 namespace PictureManager.Common.Layout;
 
 public class MainMenuVM : TreeView {
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "MainMenu.";
     public const string GeoLocation = _prefix + "GeoLocation";
     public const string MediaItems = _prefix + "MediaItems";
@@ -26,7 +29,7 @@ public class MainMenuVM : TreeView {
     public const string ViewersAll = _prefix + "ViewersAll";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (GeoLocation, "GeoLocation"),
         (MediaItems, "Media Items"),
         (Segments, "Segments"),

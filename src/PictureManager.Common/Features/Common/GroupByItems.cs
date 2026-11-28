@@ -15,18 +15,21 @@ using PictureManager.Common.Localization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 
 namespace PictureManager.Common.Features.Common;
 
 public static class GroupByItems {
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "GroupByItems.Group.";
     public const string DateGroup = _prefix + "Date";
     public const string PeopleGroupsGroup = _prefix + "PeopleGroups";
     public const string SegmentSizeGroup = _prefix + "SegmentSize";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (DateGroup, "Date"),
         (PeopleGroupsGroup, "People groups"),
         (SegmentSizeGroup, "Size")

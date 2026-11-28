@@ -12,6 +12,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -19,12 +20,14 @@ namespace PictureManager.Common.Features.MediaItem;
 
 public class MediaItemsViewVM : MediaItemCollectionView {
   internal new static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "MediaItems.";
     public const string TxtLoading = _prefix + "txt.Loading";
     public const string TxtImporting = _prefix + "txt.Importing";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (TxtLoading, "Loading ..."),
         (TxtImporting, "Importing {0} new items ...")
       ]);

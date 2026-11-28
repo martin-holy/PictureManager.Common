@@ -1,4 +1,5 @@
 ﻿using System.Linq;
+using System.Reflection;
 using MH.Utils;
 using MH.Utils.BaseClasses;
 using MH.Utils.Localization;
@@ -13,12 +14,14 @@ namespace PictureManager.Common;
 
 public class CoreS(CoreR coreR) : ObservableObject {
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "App.";
     public const string WarnNewDriveDetectedTitle = _prefix + "warn.NewDriveDetected.Title";
     public const string WarnNewDriveDetectedMessage = _prefix + "warn.NewDriveDetected.Message";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (WarnNewDriveDetectedTitle, "A new drive {0} was detected"),
         (WarnNewDriveDetectedMessage, "A new drive was detected and it won't be visible until it is added to the included folders of the current viewer or until the viewer is changed to All.")
       ]);

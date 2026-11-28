@@ -6,17 +6,20 @@ using PictureManager.Common.Localization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 
 namespace PictureManager.Common.Features.Keyword;
 
 public sealed class KeywordR : TreeRepository<KeywordM> {
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "Keyword.";
     public const string ErrEmptyName = _prefix + "err.EmptyName";
     public const string ErrItemExists = _prefix + "err.ItemExists";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (ErrEmptyName, "The name is empty!"),
         (ErrItemExists, "{0} item already exists!")
       ]);

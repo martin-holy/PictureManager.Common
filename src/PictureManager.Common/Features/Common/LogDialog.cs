@@ -3,18 +3,21 @@ using MH.Utils;
 using MH.Utils.BaseClasses;
 using MH.Utils.Localization;
 using PictureManager.Common.Localization;
+using System.Reflection;
 
 namespace PictureManager.Common.Features.Common;
 
 public sealed class LogDialog : Dialog {
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "App.Log.dlg.";
     public const string Title = _prefix + "Title";
     public const string Clear = _prefix + "btn.Clear";
     public const string TxtWrapText = _prefix + "txt.WrapText";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (Title, "Log"),
         (Clear, "Clear"),
         (TxtWrapText, "Wrap text")

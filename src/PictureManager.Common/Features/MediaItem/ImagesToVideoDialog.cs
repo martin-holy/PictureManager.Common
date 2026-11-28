@@ -15,6 +15,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -23,6 +24,8 @@ namespace PictureManager.Common.Features.MediaItem;
 
 public sealed class ImagesToVideoDialog : Dialog {
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "Images.ToVideo.dlg.";
     public const string Title = _prefix + "Title";
     public const string TxtSpeed = _prefix + "txt.Speed";
@@ -33,7 +36,7 @@ public sealed class ImagesToVideoDialog : Dialog {
     public const string ErrFfmpegMessage = _prefix + "err.FFMPEG.dlg.Message";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (Title, "Images to Video"),
         (TxtSpeed, "{0:0.00}s per Image"),
         (TxtQuality, "Quality: {0}"),

@@ -5,6 +5,7 @@ using MH.Utils.Localization;
 using PictureManager.Common.Localization;
 using System;
 using System.IO;
+using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -12,6 +13,8 @@ namespace PictureManager.Common.Features.Segment;
 
 public sealed class ExportSegmentsDialog : ParallelProgressDialog<SegmentM> {
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "Segments.Export.dlg.";
     public const string Title = _prefix + "Title";
     public const string BtnExport = _prefix + "btn.Export";
@@ -19,7 +22,7 @@ public sealed class ExportSegmentsDialog : ParallelProgressDialog<SegmentM> {
     public const string OpenFolderBrowser = _prefix + "OpenFolderBrowser.cmd";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (Title, "Export Segments"),
         (BtnExport, "Export"),
         (TxtExportTo, "Export to:"),

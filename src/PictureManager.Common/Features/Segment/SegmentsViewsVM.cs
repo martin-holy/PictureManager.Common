@@ -12,12 +12,15 @@ using PictureManager.Common.Localization;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
+using System.Reflection;
 using System.Threading.Tasks;
 
 namespace PictureManager.Common.Features.Segment;
 
 public sealed class SegmentsViewsVM : ObservableObject {
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "Segments.";
     public const string LoadFromTitle = _prefix + "LoadFrom.dlg.Title";
     public const string LoadFromMessage = _prefix + "LoadFrom.dlg.Message";
@@ -28,7 +31,7 @@ public sealed class SegmentsViewsVM : ObservableObject {
     public const string TabNameInner = _prefix + "TabNameInner";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (LoadFromTitle, "Segments"),
         (LoadFromMessage, "Load segments from ..."),
         (BtnLoadFromMediaItems, "Media items"),

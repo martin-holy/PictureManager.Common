@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -14,6 +15,8 @@ namespace PictureManager.Common.Features.MediaItem.Image;
 
 public sealed class ImageResizeDialog : ParallelProgressDialog<ImageM> {
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "Images.Resize.dlg.";
     public const string Title = _prefix + "Title";
     public const string BtnResize = _prefix + "btn.Resize";
@@ -27,7 +30,7 @@ public sealed class ImageResizeDialog : ParallelProgressDialog<ImageM> {
     public const string TxtSkipIfExists = _prefix + "txt.SkipIfExists";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (Title, "Resize images"),
         (BtnResize, "Resize"),
         (OpenFolderBrowser, "Select folder"),

@@ -5,17 +5,20 @@ using MH.Utils.Tree;
 using PictureManager.Common.Localization;
 using System;
 using System.IO;
+using System.Reflection;
 
 namespace PictureManager.Common.Features.Folder;
 
 public sealed class FolderBrowserDialog : Dialog {
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "FolderBrowser.";
     public const string Title = _prefix + "dlg.Title";
     public const string Ok = _prefix + "dlg.btn.Ok";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (Title, "Browse For Folder"),
         (Ok, "Ok")
       ]);

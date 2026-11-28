@@ -16,13 +16,15 @@ namespace PictureManager.Common;
 
 public sealed class Core {
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "App.";
     public const string DbMigration = _prefix + "Db.Migration";
     public const string LoadingUI = _prefix + "LoadingUI";
     public const string LoadingPlugins = _prefix + "LoadingPlugins";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (DbMigration, "Migrating Database"),
         (LoadingUI, "Loading UI"),
         (LoadingPlugins , "Loading Picture Manager plugins ...")

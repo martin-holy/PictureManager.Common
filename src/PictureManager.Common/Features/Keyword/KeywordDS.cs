@@ -7,6 +7,7 @@ using PictureManager.Common.Localization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 
 namespace PictureManager.Common.Features.Keyword;
 
@@ -17,11 +18,13 @@ public sealed class KeywordDS(CoreR coreR, KeywordR repository)
   : CsvTreeDataSource<KeywordM, KeywordR, int>(coreR.DB, "Keywords", 3, repository) {
 
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "Keywords.";
     public const string AutoAddedGroupName = _prefix + "AutoAddedGroupName";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (AutoAddedGroupName, "Auto Added")
       ]);
     }

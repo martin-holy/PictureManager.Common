@@ -3,16 +3,19 @@ using MH.Utils.Localization;
 using PictureManager.Common.Localization;
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 
 namespace PictureManager.Common.Features.Segment;
 
 public sealed class SegmentRectVM : ObservableObject {
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "Segment.Rect.";
     public const string Delete = _prefix + "Delete.cmd";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (Delete, "Delete")
       ]);
     }

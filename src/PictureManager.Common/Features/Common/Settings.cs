@@ -7,6 +7,7 @@ using PictureManager.Common.Localization;
 using System;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
@@ -15,6 +16,8 @@ namespace PictureManager.Common.Features.Common;
 
 public sealed class Settings : UserSettings {
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "Settings.";
     public const string CommonTitle = _prefix + "Common.Title";
     public const string GeoNameTitle = _prefix + "GeoName.Title";
@@ -23,7 +26,7 @@ public sealed class Settings : UserSettings {
     public const string MediaViewerTitle = _prefix + "MediaViewer.Title";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (CommonTitle, "Common"),
         (GeoNameTitle, "GeoName"),
         (MediaItemTitle, "MediaItem"),
@@ -108,6 +111,8 @@ public sealed class Settings : UserSettings {
 
 public sealed class CommonSettings : ObservableObject {
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "Settings.Common.";
     public const string TxtCachePath = _prefix + "txt.CachePath";
     public const string TxtFfmpegPath = _prefix + "txt.FfmpegPath";
@@ -115,7 +120,7 @@ public sealed class CommonSettings : ObservableObject {
     public const string TxtLanguages = _prefix + "txt.Languages";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (TxtCachePath, "Cache path:"),
         (TxtFfmpegPath, "FFMPEG path:"),
         (TxtJpegQuality, "Jpeg quality: {0}"),
@@ -177,12 +182,14 @@ public sealed class CommonSettings : ObservableObject {
 
 public sealed class GeoNameSettings : ObservableObject {
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "Settings.GeoName.";
     public const string TxtLoadFromWeb = _prefix + "txt.LoadFromWeb";
     public const string TxtUserName = _prefix + "txt.UserName";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (TxtLoadFromWeb, "Load from web:"),
         (TxtUserName, "User name:")
       ]);
@@ -222,6 +229,8 @@ public sealed class ImagesToVideoSettings : ObservableObject {
 
 public sealed class MediaItemSettings : ObservableObject {
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "Settings.MediaItem.";
     public const string TxtMediaItemThumbScale = _prefix + "txt.MediaItemThumbScale";
     public const string TxtScrollExactlyToMediaItem = _prefix + "txt.ScrollExactlyToMediaItem";
@@ -232,7 +241,7 @@ public sealed class MediaItemSettings : ObservableObject {
     public const string TxtVideoMetadataFullRewriteThreshold = _prefix + "txt.VideoMetadataFullRewriteThreshold";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (TxtMediaItemThumbScale, "Media item thumb scale: {0:G2}"),
         (TxtScrollExactlyToMediaItem, "Scroll exactly to MediaItem in thumbnails:"),
         (TxtSortField, "Sort field:"),
@@ -308,10 +317,12 @@ public sealed class MediaItemSettings : ObservableObject {
 
 public sealed class SegmentSettings : ObservableObject {
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     public const string TxtGroupSize = "Settings.Segment.txt.GroupSize";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (TxtGroupSize, "Group size: {0}")
       ]);
     }
@@ -338,10 +349,12 @@ public sealed class SegmentSettings : ObservableObject {
 
 public sealed class MediaViewerSettings : ObservableObject {
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     public const string TxtExpandToFill = "Settings.MediaViewer.txt.ExpandToFill";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (TxtExpandToFill, "Expand content to fill:")
       ]);
     }

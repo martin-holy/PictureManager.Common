@@ -3,6 +3,7 @@ using MH.UI.Dialogs;
 using MH.Utils.BaseClasses;
 using MH.Utils.Localization;
 using PictureManager.Common.Localization;
+using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -10,6 +11,8 @@ namespace PictureManager.Common.Features.GeoName;
 
 public sealed class GeoNameVM {
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "GeoName.";
     public const string NewFromGps = _prefix + "NewFromGps.cmd";
     public const string NewFromGpsTitle = _prefix + "NewFromGps.dlg.Title";
@@ -17,7 +20,7 @@ public sealed class GeoNameVM {
     public const string ErrNewFromGpsFormat = _prefix + "NewFromGps.dlg.err.Format";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (NewFromGps, "New GeoName from GPS"),
         (NewFromGpsTitle, "GeoName latitude and longitude"),
         (NewFromGpsMessage, "Enter in format: N36.75847,W3.84609"),

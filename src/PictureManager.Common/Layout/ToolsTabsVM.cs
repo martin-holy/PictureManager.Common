@@ -8,12 +8,15 @@ using PictureManager.Common.Localization;
 using PictureManager.Common.Utils;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Threading.Tasks;
 
 namespace PictureManager.Common.Layout;
 
 public sealed class ToolsTabsVM : TabControl {
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "ToolsTabs.";
     public const string NoTabsText = _prefix + "NoTabsText";
     public const string PersonDetailOpen = "Person.Detail.Open.cmd";
@@ -22,7 +25,7 @@ public sealed class ToolsTabsVM : TabControl {
     public const string PeopleTabName = "Persons.ToolsTabs.TabName";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (NoTabsText, "Tools tabs"),
         (PersonDetailOpen, "Detail"),
         (PersonDetailTabName, "Person"),

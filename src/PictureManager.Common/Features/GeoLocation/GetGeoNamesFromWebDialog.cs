@@ -3,6 +3,7 @@ using MH.Utils.Localization;
 using PictureManager.Common.Features.MediaItem.Image;
 using PictureManager.Common.Localization;
 using System.Linq;
+using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -10,11 +11,13 @@ namespace PictureManager.Common.Features.GeoLocation;
 
 public sealed class GetGeoNamesFromWebDialog : ProgressDialog<ImageM> {
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "GeoLocation.";
     public const string Title = _prefix + "GetGeoNamesFromWeb.dlg.Title";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (Title, "Getting GeoNames from web ...")
       ]);
     }

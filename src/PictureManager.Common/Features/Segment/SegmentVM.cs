@@ -11,6 +11,7 @@ using PictureManager.Common.Interfaces;
 using PictureManager.Common.Localization;
 using System;
 using System.Linq;
+using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -18,6 +19,8 @@ namespace PictureManager.Common.Features.Segment;
 
 public sealed class SegmentVM : ObservableObject {
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "Segments.";
     public const string AddEmptyView = _prefix + "AddEmptyView.cmd";
     public const string LoadByKeyword = _prefix + "LoadByKeyword.cmd";
@@ -33,7 +36,7 @@ public sealed class SegmentVM : ObservableObject {
     public const string DeleteMessage = _prefix + "Delete.dlg.Message";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (AddEmptyView, "Add Segments View Tab"),
         (LoadByKeyword, "Load Segments"),
         (LoadByPerson, "Load Segments"),

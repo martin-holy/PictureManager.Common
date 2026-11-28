@@ -3,18 +3,21 @@ using MH.Utils.Localization;
 using PictureManager.Common.Localization;
 using System;
 using System.IO;
+using System.Reflection;
 using System.Text;
 
 namespace PictureManager.Common.Features.WhatIsNew;
 
 public class WhatIsNewVM {
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "WhatIsNew.";
     public const string Open = _prefix + "Open.cmd";
     public const string TabName = _prefix + "TabName";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (Open, "What's new"),
         (TabName, "What's new")
       ]);

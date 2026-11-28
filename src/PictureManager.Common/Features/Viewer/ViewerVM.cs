@@ -9,6 +9,7 @@ using PictureManager.Common.Features.Keyword;
 using PictureManager.Common.Localization;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Reflection;
 using System.Threading.Tasks;
 using static MH.Utils.DragDropHelper;
 
@@ -16,6 +17,8 @@ namespace PictureManager.Common.Features.Viewer;
 
 public sealed class ViewerVM : ObservableObject {
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "Viewer.";
     public const string TxtIncludedFolders = _prefix + "Detail.txt.IncludedFolders";
     public const string AddIncludedFolder = _prefix + "AddIncludedFolder.cmd";
@@ -31,7 +34,7 @@ public sealed class ViewerVM : ObservableObject {
     public const string TxtToolBarAll = _prefix + "ToolBar.txt.All";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (TxtIncludedFolders, "Included Folders"),
         (AddIncludedFolder, "Add to included"),
         (RemoveIncludedFolder, "Remove"),

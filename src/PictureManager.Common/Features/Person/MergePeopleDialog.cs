@@ -6,18 +6,21 @@ using PictureManager.Common.Localization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Threading.Tasks;
 
 namespace PictureManager.Common.Features.Person;
 
 public sealed class MergePeopleDialog : Dialog {
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "Persons.Merge.dlg.";
     public const string Title = _prefix + "Title";
     public const string SegmentsTitle = _prefix + "Segments.Title";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (Title, "Select a person for segments"),
         (SegmentsTitle, "Segments to update")
       ]);

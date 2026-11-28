@@ -2,17 +2,20 @@
 using MH.Utils.Localization;
 using PictureManager.Common.Localization;
 
+using System.Reflection;
 namespace PictureManager.Common.Features.GeoName;
 
 public sealed class GeoNameTreeCategory(GeoNameR r)
   : TreeCategory<GeoNameM>(new(), Res.IconLocationCheckin, L.Get(_loc.Title), (int)Category.GeoNames, r) {
 
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "GeoNames.";
     public const string Title = _prefix + "Tree.Title";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (Title, "GeoNames")
       ]);
     }

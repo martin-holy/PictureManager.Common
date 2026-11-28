@@ -8,18 +8,21 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 
 namespace PictureManager.Common.Features.Folder;
 
 public sealed class FolderR : TreeRepository<FolderM> {
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "Folder.";
     public const string ErrEmptyName = _prefix + "err.EmptyName";
     public const string ErrFolderExists = _prefix + "err.FolderExists";
     public const string ErrInvalidCharacters = _prefix + "err.InvalidCharacters";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (ErrEmptyName, "The name is empty!"),
         (ErrFolderExists, "Folder already exists!"),
         (ErrInvalidCharacters, "New folder's name contains incorrect character(s)!")

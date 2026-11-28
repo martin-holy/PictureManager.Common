@@ -6,12 +6,15 @@ using PictureManager.Common.Features.Folder;
 using PictureManager.Common.Localization;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Reflection;
 using System.Threading.Tasks;
 
 namespace PictureManager.Common.Features.FolderKeyword;
 
 public sealed class FolderKeywordsDialog : Dialog {
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "FolderKeywords.";
     public const string Title = _prefix + "List.dlg.Title";
     public const string Open = _prefix + "List.Open.cmd";
@@ -20,7 +23,7 @@ public sealed class FolderKeywordsDialog : Dialog {
     public const string RemoveMessage = _prefix + "List.Remove.dlg.Message";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (Title, "Folder Keywords"),
         (Open, "Folder Keywords list"),
         (Remove, "Remove"),

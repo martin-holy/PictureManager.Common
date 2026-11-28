@@ -3,6 +3,7 @@ using MH.Utils.Extensions;
 using MH.Utils.Localization;
 using PictureManager.Common.Localization;
 using System.IO;
+using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -10,6 +11,8 @@ namespace PictureManager.Common.Features.MediaItem.Image;
 
 public sealed class CompressImagesDialog : ParallelProgressDialog<ImageM> {
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "Images.Compress.dlg.";
     public const string Title = _prefix + "Title";
     public const string BtnCompress = _prefix + "btn.Compress";
@@ -18,7 +21,7 @@ public sealed class CompressImagesDialog : ParallelProgressDialog<ImageM> {
     public const string TxtCompressed = _prefix + "txt.Compressed";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (Title, "Compress images"),
         (BtnCompress, "Compress"),
         (TxtJpegQualityLevelText, "JPG quality level: {0}"),

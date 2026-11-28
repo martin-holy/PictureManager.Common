@@ -11,18 +11,21 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Reflection;
 using System.Threading.Tasks;
 
 namespace PictureManager.Common.Features.Segment;
 
 public sealed class SegmentRectS(SegmentS segmentS) : ObservableObject {
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "Segment.Rect.";
     public const string DeleteTitle = _prefix + "Delete.dlg.Title";
     public const string DeleteMessage = _prefix + "Delete.dlg.Message";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (DeleteTitle, "Delete Segment"),
         (DeleteMessage, "Do you really want to delete this segment?")
       ]);

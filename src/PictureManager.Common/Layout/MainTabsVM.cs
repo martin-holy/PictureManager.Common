@@ -1,6 +1,7 @@
 ﻿using MH.UI.Controls;
 using MH.Utils.Localization;
 using PictureManager.Common.Localization;
+using System.Reflection;
 
 namespace PictureManager.Common.Layout;
 
@@ -8,11 +9,13 @@ public sealed class MainTabsSlotVM;
 
 public sealed class MainTabsVM : TabControl {
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "MainTabs.";
     public const string NoTabsText = _prefix + "NoTabsText";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (NoTabsText, "Main tabs")
       ]);
     }

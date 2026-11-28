@@ -5,16 +5,19 @@ using PictureManager.Common.Features.CategoryGroup;
 using PictureManager.Common.Localization;
 using System;
 using System.Linq;
+using System.Reflection;
 
 namespace PictureManager.Common.Features.Keyword;
 
 public sealed class KeywordTreeCategory : TreeCategory<KeywordM, CategoryGroupM> {
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "Keywords.";
     public const string Title = _prefix + "Tree.Title";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (Title, "Keywords")
       ]);
     }

@@ -1,6 +1,7 @@
 ﻿using MH.UI.Dialogs;
 using MH.Utils.Localization;
 using PictureManager.Common.Localization;
+using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -8,13 +9,15 @@ namespace PictureManager.Common.Features.MediaItem.Image;
 
 public sealed class SaveMetadataDialog : ParallelProgressDialog<RealMediaItemM> {
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "MediaItems.SaveMetadata.";
     public const string ProgressTitle = _prefix + "Progress.dlg.Title";
     public const string Title = _prefix + "dlg.Title";
     public const string Message = _prefix + "dlg.Message";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (ProgressTitle, "Saving metadata to files..."),
         (Title, "Save metadata to files"),
         (Message + ".one", "Do you really want to save metadata to {0} file?"),

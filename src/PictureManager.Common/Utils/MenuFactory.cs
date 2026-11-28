@@ -15,11 +15,14 @@ using PictureManager.Common.Features.Viewer;
 using PictureManager.Common.Layout;
 using PictureManager.Common.Localization;
 using System.Collections.Generic;
+using System.Reflection;
 
 namespace PictureManager.Common.Utils;
 
 public static class MenuFactory {
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "ContextMenu.";
     public const string GeoLocation = _prefix + "GeoLocation";
     public const string MediaItems = _prefix + "MediaItems";
@@ -27,7 +30,7 @@ public static class MenuFactory {
     public const string Viewer = _prefix + "Viewer";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (GeoLocation, "GeoLocation"),
         (MediaItems, "Media Items"),
         (Segments, "Segments"),

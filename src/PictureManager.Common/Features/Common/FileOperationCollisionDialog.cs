@@ -10,6 +10,7 @@ using PictureManager.Common.Utils;
 using System;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -17,6 +18,8 @@ namespace PictureManager.Common.Features.Common;
 
 public sealed class FileOperationCollisionDialog : Dialog {
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "MediaItems.FileOperationCollision.dlg.";
     public const string Title = _prefix + "Title";
     public const string BtnRename = _prefix + "btn.Rename";
@@ -29,7 +32,7 @@ public sealed class FileOperationCollisionDialog : Dialog {
     public const string TxtModified = _prefix + "txt.Modified";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (Title, "File already exists"),
         (BtnRename, "Rename"),
         (BtnReplace, "Replace"),

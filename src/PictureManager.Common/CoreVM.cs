@@ -28,6 +28,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -36,6 +37,8 @@ namespace PictureManager.Common;
 
 public sealed class CoreVM : ObservableObject {
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "App.";
 
     public const string About = _prefix + "About.cmd";
@@ -76,7 +79,7 @@ public sealed class CoreVM : ObservableObject {
     public const string ToggleRatingMessage = "Toggle.Rating.Message";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (About, "About"),
         (SegmentsExport, "Export Segments"),
         (SegmentsExportToFolderTitle, "Export Segments"),

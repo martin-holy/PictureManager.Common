@@ -9,17 +9,20 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.Linq;
+using System.Reflection;
 
 namespace PictureManager.Common.Features.CategoryGroup;
 
 public class CategoryGroupR : TreeRepository<CategoryGroupM> {
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "CategoryGroup.";
     public const string EmptyName = _prefix + "err.EmptyName";
     public const string GroupExists = _prefix + "err.GroupExists";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (EmptyName, "The name is empty!"),
         (GroupExists, "{0} group already exists!")
       ]);

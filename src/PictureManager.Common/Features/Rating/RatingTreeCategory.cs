@@ -2,16 +2,19 @@
 using MH.Utils.Localization;
 using PictureManager.Common.Localization;
 using System.Linq;
+using System.Reflection;
 
 namespace PictureManager.Common.Features.Rating;
 
 public sealed class RatingTreeCategory : TreeCategory {
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "Rating.";
     public const string Title = _prefix + "Tree.Title";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (Title, "Ratings")
       ]);
     }

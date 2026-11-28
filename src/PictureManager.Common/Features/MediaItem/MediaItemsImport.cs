@@ -4,17 +4,20 @@ using MH.Utils.Localization;
 using PictureManager.Common.Localization;
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using System.Threading.Tasks;
 
 namespace PictureManager.Common.Features.MediaItem;
 
 public sealed class MediaItemsImport : ObservableObject {
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "MediaItems.Import.";
     public const string Cancel = _prefix + "Cancel.cmd";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (Cancel, "Cancel")
       ]);
     }

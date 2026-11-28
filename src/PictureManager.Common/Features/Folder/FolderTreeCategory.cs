@@ -9,12 +9,15 @@ using PictureManager.Common.Utils;
 using System;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Threading.Tasks;
 
 namespace PictureManager.Common.Features.Folder;
 
 public sealed class FolderTreeCategory : TreeCategory<FolderM> {
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "Folder.";
     public const string Title = "Folders.Tree.Title";
     public const string DropCopyTitle = _prefix + "Drop.dlg.Copy.Title";
@@ -23,7 +26,7 @@ public sealed class FolderTreeCategory : TreeCategory<FolderM> {
     public const string DropMoveMessage = _prefix + "Drop.dlg.Move.Message";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (Title, "Folders"),
         (DropCopyTitle, "Copy folder"),
         (DropCopyMessage, "Do you really want to copy folder\n'{0}' to '{1}'?"),

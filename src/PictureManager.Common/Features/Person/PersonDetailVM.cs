@@ -9,6 +9,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.Linq;
+using System.Reflection;
 using System.Threading.Tasks;
 using static MH.Utils.DragDropHelper;
 
@@ -16,12 +17,14 @@ namespace PictureManager.Common.Features.Person;
 
 public sealed class PersonDetailVM : ObservableObject {
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "Person.Detail.";
     public const string AllSegmentsTitle = _prefix + "AllSegments.Title";
     public const string TopSegmentsTitle = _prefix + "TopSegments.Title";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (AllSegmentsTitle, "All"),
         (TopSegmentsTitle, "Top")
       ]);

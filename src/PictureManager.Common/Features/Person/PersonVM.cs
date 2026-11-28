@@ -6,18 +6,21 @@ using PictureManager.Common.Features.Keyword;
 using PictureManager.Common.Features.Segment;
 using PictureManager.Common.Localization;
 using System.Linq;
+using System.Reflection;
 using System.Threading.Tasks;
 
 namespace PictureManager.Common.Features.Person;
 
 public sealed class PersonVM {
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "Persons.ToolsTabs.";
     public const string LoadByGroup = _prefix + "LoadByGroup.cmd";
     public const string LoadByKeyword = _prefix + "LoadByKeyword.cmd";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (LoadByGroup, "Load People"),
         (LoadByKeyword, "Load People")
       ]);

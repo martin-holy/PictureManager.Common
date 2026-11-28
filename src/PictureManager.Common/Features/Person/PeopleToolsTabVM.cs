@@ -7,12 +7,15 @@ using PictureManager.Common.Features.MediaItem;
 using PictureManager.Common.Localization;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Threading.Tasks;
 
 namespace PictureManager.Common.Features.Person;
 
 public sealed class PeopleToolsTabVM : PersonCollectionView {
   internal new static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "Persons.ToolsTabs.LoadFrom.dlg.";
     public const string LoadFromTitle = _prefix + "Title";
     public const string LoadFromMessage = _prefix + "Message";
@@ -21,7 +24,7 @@ public sealed class PeopleToolsTabVM : PersonCollectionView {
     public const string BtnLoadFromAllPeople = _prefix + "btn.AllPeople";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (LoadFromTitle, "Reload People"),
         (LoadFromMessage, "From which source do you want to load the people?"),
         (BtnLoadFromThumbnails, "Thumbnails"),

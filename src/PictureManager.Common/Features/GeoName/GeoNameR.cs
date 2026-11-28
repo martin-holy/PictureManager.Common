@@ -6,6 +6,7 @@ using PictureManager.Common.Localization;
 using System;
 using System.Globalization;
 using System.Linq;
+using System.Reflection;
 using System.Threading.Tasks;
 using System.Xml;
 
@@ -13,6 +14,8 @@ namespace PictureManager.Common.Features.GeoName;
 
 public sealed class GeoNameR : TreeRepository<GeoNameM> {
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "GeoName.";
     public const string WarnDisabledTitle = _prefix + "warn.LoadFromWebDisabled.Title";
     public const string WarnDisabledMessage = _prefix + "warn.LoadFromWebDisabled.Message";
@@ -21,7 +24,7 @@ public sealed class GeoNameR : TreeRepository<GeoNameM> {
     public const string ErrService = _prefix + "err.Service";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (WarnDisabledTitle, "Load GeoNames from web is disabled."),
         (WarnDisabledMessage, "Enable it in the settings."),
         (ErrUserNameTitle, "GeoNames user name was not set."),

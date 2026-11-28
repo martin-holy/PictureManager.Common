@@ -3,6 +3,7 @@ using MH.Utils;
 using MH.Utils.Localization;
 using PictureManager.Common.Localization;
 using System;
+using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -10,13 +11,15 @@ namespace PictureManager.Common.Features.Common;
 
 public sealed class FileOperationDialog : Dialog {
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "MediaItems.FileOperation.dlg.";
     public const string TxtFrom = _prefix + "txt.From";
     public const string TxtTo = _prefix + "txt.To";
     public const string TxtFile = _prefix + "txt.File";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (TxtFrom, "From:"),
         (TxtTo, "To:"),
         (TxtFile, "File:")

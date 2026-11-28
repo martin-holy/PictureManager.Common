@@ -4,6 +4,7 @@ using MH.Utils.Localization;
 using PictureManager.Common.Localization;
 using System.Collections.Generic;
 using System.IO;
+using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -11,11 +12,13 @@ namespace PictureManager.Common.Features.MediaItem.Image;
 
 public sealed class ComputeImageHashesDialog : ProgressDialog<MediaItemM> {
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "Images.ComputeImageHashes.";
     public const string Title = _prefix + "dlg.Title";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (Title, "Computing Hashes ...")
       ]);
     }

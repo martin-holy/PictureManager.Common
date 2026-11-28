@@ -10,11 +10,14 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Reflection;
 
 namespace PictureManager.Common.Features.MediaItem;
 
 public sealed class MediaItemsFilterVM : ObservableObject, ICollectionViewFilter<MediaItemM> {
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "MediaItems.Filter.";
     public const string Clear = _prefix + "Clear.cmd";
     public const string BtnImage = _prefix + "btn.Image";
@@ -27,7 +30,7 @@ public sealed class MediaItemsFilterVM : ObservableObject, ICollectionViewFilter
     public const string TxtSize = _prefix + "txt.Size";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (Clear, "Clear"),
         (BtnImage, "Image"),
         (BtnVideo, "Video"),

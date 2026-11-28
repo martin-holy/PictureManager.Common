@@ -13,6 +13,7 @@ using PictureManager.Common.Utils;
 using System;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -20,6 +21,8 @@ namespace PictureManager.Common.Features.MediaItem;
 
 public sealed class MediaItemVM : ObservableObject {
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "MediaItems.";
 
     public const string Comment = "MediaItem.Comment.cmd";
@@ -51,7 +54,7 @@ public sealed class MediaItemVM : ObservableObject {
     public const string DeleteTitle = _prefix + "Delete.dlg.Title";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (Comment, "Comment"),
         (CommentErrTooLong, "Comment is too long!"),
         (CommentMessage, "Add a comment"),

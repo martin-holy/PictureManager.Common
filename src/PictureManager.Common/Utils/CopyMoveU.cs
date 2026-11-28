@@ -13,12 +13,15 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Threading.Tasks;
 
 namespace PictureManager.Common.Utils;
 
 public sealed class CopyMoveU(FileOperationMode mode, CoreR coreR) {
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "MediaItems.CopyMove.";
     public const string TitleCopy = _prefix + "dlg.Title.Copy";
     public const string TitleMove = _prefix + "dlg.Title.Move";
@@ -26,7 +29,7 @@ public sealed class CopyMoveU(FileOperationMode mode, CoreR coreR) {
     public const string ErrMediaItemIsNull = _prefix + "err.MediaItemIsNull";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (TitleCopy, "File Operation (Copy)"),
         (TitleMove, "File Operation (Move)"),
         (TitleDelete, "File Operation (Delete)"),

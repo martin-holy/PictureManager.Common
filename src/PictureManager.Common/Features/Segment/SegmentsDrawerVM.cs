@@ -7,6 +7,7 @@ using PictureManager.Common.Features.Common;
 using PictureManager.Common.Localization;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Threading.Tasks;
 using static MH.Utils.DragDropHelper;
 
@@ -14,6 +15,8 @@ namespace PictureManager.Common.Features.Segment;
 
 public sealed class SegmentsDrawerVM : SegmentCollectionView {
   internal new static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "Segments.Drawer.";
     public const string Open = _prefix + "Open.cmd";
     public const string Add = _prefix + "Add.cmd";
@@ -23,7 +26,7 @@ public sealed class SegmentsDrawerVM : SegmentCollectionView {
     public const string TabName = _prefix + "TabName";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (Open, "Open Segments drawer"),
         (Add, "Add to Segments drawer"),
         (Remove, "Remove from Segments drawer"),

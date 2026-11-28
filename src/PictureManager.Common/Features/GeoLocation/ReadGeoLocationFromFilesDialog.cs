@@ -5,6 +5,7 @@ using MH.Utils.Localization;
 using PictureManager.Common.Features.MediaItem;
 using PictureManager.Common.Features.MediaItem.Image;
 using PictureManager.Common.Localization;
+using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -12,11 +13,13 @@ namespace PictureManager.Common.Features.GeoLocation;
 
 public sealed class ReadGeoLocationFromFilesDialog : ProgressDialog<ImageM> {
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "GeoLocation.";
     public const string Title = _prefix + "ReadFromFiles.dlg.Title";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (Title, "Reading GeoLocations from files ...")
       ]);
     }

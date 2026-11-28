@@ -3,17 +3,20 @@ using MH.Utils.BaseClasses;
 using MH.Utils.Imaging;
 using MH.Utils.Localization;
 using PictureManager.Common.Localization;
+using System.Reflection;
 using System.Threading.Tasks;
 
 namespace PictureManager.Common.Features.MediaItem;
 
 public sealed class RotationDialog : Dialog {
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "MediaItems.Rotate.";
     public const string Title = _prefix + "dlg.Title";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (Title, "Rotate")
       ]);
     }

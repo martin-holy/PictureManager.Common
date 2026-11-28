@@ -2,15 +2,18 @@
 using MH.Utils.Localization;
 using PictureManager.Common.Localization;
 
+using System.Reflection;
 namespace PictureManager.Common.Features.Segment;
 
 public sealed class SegmentToolBarVM : ObservableObject {
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "Segments.ToolBar.";
     public const string TxtShowSegments = _prefix + "txt.ShowSegments";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (TxtShowSegments, "Segments edit")
       ]);
     }

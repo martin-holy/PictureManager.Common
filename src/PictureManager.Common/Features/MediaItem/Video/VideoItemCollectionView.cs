@@ -7,17 +7,20 @@ using PictureManager.Common.Localization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 
 namespace PictureManager.Common.Features.MediaItem.Video;
 
 public class VideoItemCollectionView : CollectionView<VideoItemM> {
   internal static class _loc {
+    private static readonly Assembly _assembly = typeof(_loc).Assembly;
+
     private const string _prefix = "VideoItems.";
     public const string Title = _prefix + "Title";
     public const string SortFieldTime = _prefix + "SortField.Time";
 
     static _loc() {
-      LocalizationManager.Register(typeof(_loc).Assembly, [
+      LocalizationManager.Register(_assembly, [
         (Title, "Video Items"),
         (SortFieldTime, "Time")
       ]);
