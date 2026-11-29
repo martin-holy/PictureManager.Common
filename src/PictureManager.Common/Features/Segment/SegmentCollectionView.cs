@@ -43,7 +43,7 @@ public class SegmentCollectionView : CollectionView<SegmentM> {
 
   static SegmentCollectionView() {
     _sortFields = [
-      new SortField<SegmentM>("File name", L.Get(_loc.SortFieldFileName), x => x.MediaItem.FileName, StringComparer.CurrentCultureIgnoreCase)
+      new SortField<SegmentM>("File name", _loc.Get(_loc.SortFieldFileName), x => x.MediaItem.FileName, StringComparer.CurrentCultureIgnoreCase)
     ];
 
     LocalizationManager.LanguageChanged += _localizeStatic;

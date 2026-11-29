@@ -46,7 +46,7 @@ public class VideoItemCollectionView : CollectionView<VideoItemM> {
 
   static VideoItemCollectionView() {
     _sortFields = [
-      new SortField<VideoItemM>("Time", L.Get(_loc.SortFieldTime), x => x.TimeStart, StringComparer.CurrentCultureIgnoreCase)
+      new SortField<VideoItemM>("Time", _loc.Get(_loc.SortFieldTime), x => x.TimeStart, StringComparer.CurrentCultureIgnoreCase)
     ];
 
     LocalizationManager.LanguageChanged += _localizeStatic;
