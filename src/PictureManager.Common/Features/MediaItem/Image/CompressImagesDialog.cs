@@ -1,7 +1,6 @@
 ﻿using MH.UI.Dialogs;
 using MH.Utils.Extensions;
 using MH.Utils.Localization;
-using PictureManager.Common.Localization;
 using System.IO;
 using System.Reflection;
 using System.Threading;
@@ -31,9 +30,13 @@ public sealed class CompressImagesDialog : ParallelProgressDialog<ImageM> {
     }
 
     public static void Register() { }
-  }
 
-  static CompressImagesDialog() { _loc.Register(); }
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
+
+    public static string Format(string key, params object?[] args) =>
+      LocalizationManager.Format(_assembly, key, args);
+  }
 
   private readonly ImageS _imageS;
   private int _jpegQualityLevel;
@@ -51,12 +54,12 @@ public sealed class CompressImagesDialog : ParallelProgressDialog<ImageM> {
   public string TotalSourceSize => IOExtensions.FileSizeToString(_totalSourceSize);
   public string TotalCompressedSize => IOExtensions.FileSizeToString(_totalCompressedSize);
 
-  public string TxtJpegQualityLevel => L.Format(_loc.TxtJpegQualityLevelText, _jpegQualityLevel);
-  public string TxtOriginal { get; } = L.Get(_loc.TxtOriginal);
-  public string TxtCompressed { get; } = L.Get(_loc.TxtCompressed);
+  public string TxtJpegQualityLevel => _loc.Format(_loc.TxtJpegQualityLevelText, _jpegQualityLevel);
+  public string TxtOriginal { get; } = _loc.Get(_loc.TxtOriginal);
+  public string TxtCompressed { get; } = _loc.Get(_loc.TxtCompressed);
 
   public CompressImagesDialog(ImageM[] items, ImageS imageS, int quality) : base(
-    L.Get(_loc.Title), MH.UI.Res.IconImage, items, MH.UI.Res.IconImage, L.Get(_loc.BtnCompress), autoClose: false) {
+    _loc.Get(_loc.Title), MH.UI.Res.IconImage, items, MH.UI.Res.IconImage, _loc.Get(_loc.BtnCompress), autoClose: false) {
 
     _imageS = imageS;
     _jpegQualityLevel = quality;

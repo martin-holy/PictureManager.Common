@@ -5,7 +5,6 @@ using PictureManager.Common.Features.MediaItem.Image;
 using PictureManager.Common.Features.MediaItem.Video;
 using PictureManager.Common.Features.Rating;
 using PictureManager.Common.Interfaces;
-using PictureManager.Common.Localization;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -44,9 +43,22 @@ public sealed class MediaItemsFilterVM : ObservableObject, ICollectionViewFilter
     }
 
     public static void Register() { }
+
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
   }
 
-  static MediaItemsFilterVM() { _loc.Register(); }
+  private void _localize() {
+    ClearCommand.Text = _loc.Get(_loc.Clear);
+    OnPropertyChanged(nameof(BtnImage));
+    OnPropertyChanged(nameof(BtnVideo));
+    OnPropertyChanged(nameof(TxtAnd));
+    OnPropertyChanged(nameof(TxtOr));
+    OnPropertyChanged(nameof(TxtNot));
+    OnPropertyChanged(nameof(TxtHeight));
+    OnPropertyChanged(nameof(TxtWidth));
+    OnPropertyChanged(nameof(TxtSize));
+  }
 
   private bool _showImages = true;
   private bool _showVideos = true;
@@ -61,14 +73,14 @@ public sealed class MediaItemsFilterVM : ObservableObject, ICollectionViewFilter
   public SelectionRange Width { get; } = new();
   public SelectionRange Size { get; } = new();
 
-  public string BtnImage { get; } = L.Get(_loc.BtnImage);
-  public string BtnVideo { get; } = L.Get(_loc.BtnVideo);
-  public string TxtAnd { get; } = L.Get(_loc.TxtAnd);
-  public string TxtOr { get; } = L.Get(_loc.TxtOr);
-  public string TxtNot { get; } = L.Get(_loc.TxtNot);
-  public string TxtHeight { get; } = L.Get(_loc.TxtHeight);
-  public string TxtWidth { get; } = L.Get(_loc.TxtWidth);
-  public string TxtSize { get; } = L.Get(_loc.TxtSize);
+  public string BtnImage => _loc.Get(_loc.BtnImage);
+  public string BtnVideo => _loc.Get(_loc.BtnVideo);
+  public string TxtAnd => _loc.Get(_loc.TxtAnd);
+  public string TxtOr => _loc.Get(_loc.TxtOr);
+  public string TxtNot => _loc.Get(_loc.TxtNot);
+  public string TxtHeight => _loc.Get(_loc.TxtHeight);
+  public string TxtWidth => _loc.Get(_loc.TxtWidth);
+  public string TxtSize => _loc.Get(_loc.TxtSize);
 
   public event EventHandler FilterChangedEvent = delegate { };
 
@@ -78,7 +90,8 @@ public sealed class MediaItemsFilterVM : ObservableObject, ICollectionViewFilter
     Height.ChangedEvent += delegate { _raiseFilterChanged(); };
     Width.ChangedEvent += delegate { _raiseFilterChanged(); };
     Size.ChangedEvent += delegate { _raiseFilterChanged(); };
-    ClearCommand = new(_clear, null, L.Get(_loc.Clear));
+    ClearCommand = new(_clear, null, _loc.Get(_loc.Clear));
+    LocalizationManager.LanguageChanged += _localize;
   }
 
   private void _raiseFilterChanged() => FilterChangedEvent(this, EventArgs.Empty);

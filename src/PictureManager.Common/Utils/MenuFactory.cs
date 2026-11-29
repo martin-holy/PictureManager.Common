@@ -13,7 +13,6 @@ using PictureManager.Common.Features.Rating;
 using PictureManager.Common.Features.Segment;
 using PictureManager.Common.Features.Viewer;
 using PictureManager.Common.Layout;
-using PictureManager.Common.Localization;
 using System.Collections.Generic;
 using System.Reflection;
 
@@ -39,9 +38,10 @@ public static class MenuFactory {
     }
 
     public static void Register() { }
-  }
 
-  static MenuFactory() { _loc.Register(); }
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
+  }
 
   public static IEnumerable<ITreeItem> GetMenu(object item) =>
     item switch {
@@ -77,10 +77,10 @@ public static class MenuFactory {
     new MenuItemSeparator(),
     new MenuItem(FavoriteFolderTreeCategory.AddToFavoritesCommand, item),
     new MenuItem(FolderKeywordTreeCategory.SetAsFolderKeywordCommand, item),
-    new MenuItem(Res.IconLocationCheckin, L.Get(_loc.GeoLocation), [
+    new MenuItem(Res.IconLocationCheckin, _loc.Get(_loc.GeoLocation), [
       new MenuItem(CoreVM.GetGeoNamesFromWebCommand, item),
       new MenuItem(CoreVM.ReadGeoLocationFromFilesCommand, item)]),
-    new MenuItem(Res.IconImageMultiple, L.Get(_loc.MediaItems), [
+    new MenuItem(Res.IconImageMultiple, _loc.Get(_loc.MediaItems), [
       new MenuItem(MediaItemVM.CopySelectedToFolderCommand, item),
       new MenuItem(MediaItemVM.MoveSelectedToFolderCommand, item),
       new MenuItem(CoreVM.CompressImagesCommand, item),
@@ -89,9 +89,9 @@ public static class MenuFactory {
       new MenuItem(CoreVM.ResizeImagesInFolderCommand, item),
       new MenuItem(CoreVM.ResizeImagesToFolderCommand, item),
       new MenuItem(CoreVM.SaveMetadataToFilesCommand, item)]),
-    new MenuItem(Res.IconSegment, L.Get(_loc.Segments), [
+    new MenuItem(Res.IconSegment, _loc.Get(_loc.Segments), [
       new MenuItem(CoreVM.ExportSegmentsToCommand, item)]),
-    new MenuItem(Res.IconEye, L.Get(_loc.Viewer), [
+    new MenuItem(Res.IconEye, _loc.Get(_loc.Viewer), [
       new MenuItem(ViewerVM.AddIncludedFolderCommand, item),
       new MenuItem(ViewerVM.AddExcludedFolderCommand, item)])];
 
@@ -140,7 +140,7 @@ public static class MenuFactory {
     new MenuItem(MediaItemsViewsVM.FilterSetAndCommand, item),
     new MenuItem(MediaItemsViewsVM.FilterSetOrCommand, item),
     new MenuItem(MediaItemsViewsVM.FilterSetNotCommand, item),
-    new MenuItem(Res.IconEye, L.Get(_loc.Viewer), [
+    new MenuItem(Res.IconEye, _loc.Get(_loc.Viewer), [
       new MenuItem(ViewerVM.AddExcludedKeywordCommand, item)])];
 
   // GeoNames TreeCategory

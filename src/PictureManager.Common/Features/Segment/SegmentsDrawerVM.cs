@@ -4,7 +4,6 @@ using MH.Utils;
 using MH.Utils.BaseClasses;
 using MH.Utils.Localization;
 using PictureManager.Common.Features.Common;
-using PictureManager.Common.Localization;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -37,9 +36,16 @@ public sealed class SegmentsDrawerVM : SegmentCollectionView {
     }
 
     public static void Register() { }
+
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
   }
 
-  static SegmentsDrawerVM() { _loc.Register(); }
+  private static void _localizeStatic() {
+    OpenCommand.Text = _loc.Get(_loc.Open);
+    AddSelectedCommand.Text = _loc.Get(_loc.Add);
+    RemoveSelectedCommand.Text = _loc.Get(_loc.Remove);
+  }
 
   private readonly SegmentS _segmentS;
 
@@ -52,6 +58,10 @@ public sealed class SegmentsDrawerVM : SegmentCollectionView {
   public static AsyncRelayCommand RemoveSelectedCommand { get; set; } = null!;
   public static RelayCommand OpenCommand { get; set; } = null!;
 
+  static SegmentsDrawerVM() {
+    LocalizationManager.LanguageChanged += _localizeStatic;
+  }
+
   public SegmentsDrawerVM(SegmentS segmentS, List<SegmentM> items) {
     _segmentS = segmentS;
     Items = items;
@@ -62,11 +72,11 @@ public sealed class SegmentsDrawerVM : SegmentCollectionView {
 
     AddSelectedCommand = new(
       _ => _addOrRemove(_segmentS.Selected.Items.ToArray(), true),
-      () => _segmentS.Selected.Items.Except(Items).Any(), Res.IconDrawerAdd, L.Get(_loc.Add));
+      () => _segmentS.Selected.Items.Except(Items).Any(), Res.IconDrawerAdd, _loc.Get(_loc.Add));
     RemoveSelectedCommand = new(
       _ => _addOrRemove(_segmentS.Selected.Items.Intersect(Items).ToArray(), false),
-      () => _segmentS.Selected.Items.Intersect(Items).Any(), Res.IconDrawerRemove, L.Get(_loc.Remove));
-    OpenCommand = new(() => _open(Core.VM.MainWindow.ToolsTabs), Res.IconDrawer, L.Get(_loc.Open));
+      () => _segmentS.Selected.Items.Intersect(Items).Any(), Res.IconDrawerRemove, _loc.Get(_loc.Remove));
+    OpenCommand = new(() => _open(Core.VM.MainWindow.ToolsTabs), Res.IconDrawer, _loc.Get(_loc.Open));
   }
 
   private DragDropEffects _canDrop(object? target, object? data, bool haveSameOrigin) {
@@ -82,8 +92,8 @@ public sealed class SegmentsDrawerVM : SegmentCollectionView {
 
   private async Task _addOrRemove(SegmentM[] segments, bool add) {
     if (!add && await Dialog.ShowAsync(new MessageDialog(
-        L.Get(_loc.RemoveTitle),
-        L.Get(_loc.RemoveMessage),
+        _loc.Get(_loc.RemoveTitle),
+        _loc.Get(_loc.RemoveMessage),
         MH.UI.Res.IconQuestion,
         true)) != 1)
       return;
@@ -125,6 +135,6 @@ public sealed class SegmentsDrawerVM : SegmentCollectionView {
     var groupByItems = GroupByItems.GetFolders(source).ToArray();
 
     Reload(source, GroupMode.GroupByRecursive, groupByItems, true, false);
-    tt.Activate(Res.IconDrawer, L.Get(_loc.TabName), this);
+    tt.Activate(Res.IconDrawer, _loc.Get(_loc.TabName), this);
   }
 }

@@ -26,14 +26,18 @@ public sealed class SaveMetadataDialog : ParallelProgressDialog<RealMediaItemM> 
     }
 
     public static void Register() { }
-  }
 
-  static SaveMetadataDialog() { _loc.Register(); }
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
+
+    public static string FormatPlural(string key, int count, params object?[] args) =>
+    LocalizationManager.FormatPlural(_assembly, key, count, args);
+  }
 
   private readonly MediaItemS _mediaItemS;
 
   public SaveMetadataDialog(RealMediaItemM[] items, MediaItemS mediaItemS) :
-    base(L.Get(_loc.ProgressTitle), Res.IconImageMultiple, items) {
+    base(_loc.Get(_loc.ProgressTitle), Res.IconImageMultiple, items) {
     _mediaItemS = mediaItemS;
     _autoStart = true;
   }
@@ -47,8 +51,8 @@ public sealed class SaveMetadataDialog : ParallelProgressDialog<RealMediaItemM> 
 
   public static async Task Open(RealMediaItemM[] items, MediaItemS mediaItemS, MediaItemVM mediaItemVM) {
     if (await ShowAsync(new MessageDialog(
-      L.Get(_loc.Title),
-      L.FormatPlural(_loc.Message, items.Length),
+      _loc.Get(_loc.Title),
+      _loc.FormatPlural(_loc.Message, items.Length),
       MH.UI.Res.IconQuestion,
       true)) != 1) return;
 

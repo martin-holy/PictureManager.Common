@@ -1,6 +1,5 @@
 ﻿using MH.Utils.BaseClasses;
 using MH.Utils.Localization;
-using PictureManager.Common.Localization;
 using System;
 using System.IO;
 using System.Reflection;
@@ -24,26 +23,31 @@ public class WhatIsNewVM {
     }
 
     public static void Register() { }
+
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
   }
 
-  static WhatIsNewVM() {
-    _loc.Register();
-
-    OpenCommand = new(_open, null, L.Get(_loc.Open));
+  private static void _localizeStatic() {
+    OpenCommand.Text = _loc.Get(_loc.Open);
   }
 
   private static WhatIsNewVM? _inst;
 
   public static string Content { get; set; } = string.Empty;
 
-  public static RelayCommand OpenCommand { get; }
+  public static RelayCommand OpenCommand { get; } = new(_open, null, _loc.Get(_loc.Open));
+
+  static WhatIsNewVM() {
+    LocalizationManager.LanguageChanged += _localizeStatic;
+  }
 
   private static void _open() {
     try {
       _inst ??= new();
       using var sr = new StreamReader("changelog.txt", Encoding.UTF8);
       Content = sr.ReadToEnd();
-      Core.VM.MainTabs.Activate(Res.IconInformation, L.Get(_loc.TabName), _inst);
+      Core.VM.MainTabs.Activate(Res.IconInformation, _loc.Get(_loc.TabName), _inst);
     }
     catch (Exception) {
       // ignored

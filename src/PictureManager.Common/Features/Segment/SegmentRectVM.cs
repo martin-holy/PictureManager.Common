@@ -1,6 +1,5 @@
 ﻿using MH.Utils.BaseClasses;
 using MH.Utils.Localization;
-using PictureManager.Common.Localization;
 using System;
 using System.Collections.Generic;
 using System.Reflection;
@@ -21,9 +20,14 @@ public sealed class SegmentRectVM : ObservableObject {
     }
 
     public static void Register() { }
+
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
   }
 
-  static SegmentRectVM() { _loc.Register(); }
+  private static void _localizeStatic() {
+    DeleteCommand.Text = _loc.Get(_loc.Delete);
+  }
 
   private bool _showOverMediaItem;
   private bool _isEditEnabled;
@@ -37,9 +41,13 @@ public sealed class SegmentRectVM : ObservableObject {
   public static RelayCommand<SegmentM> ReloadSegmentToolTipCommand { get; set; } = null!;
   public static AsyncRelayCommand<SegmentRectM> DeleteCommand { get; set; } = null!;
 
+  static SegmentRectVM() {
+    LocalizationManager.LanguageChanged += _localizeStatic;
+  }
+
   public SegmentRectVM(SegmentRectS segmentRectS) {
     ReloadSegmentToolTipCommand = new(_reloadSegmentToolTip);
-    DeleteCommand = new((x, _) => segmentRectS.Delete(x!), x => x != null, MH.UI.Res.IconXCross, L.Get(_loc.Delete));
+    DeleteCommand = new((x, _) => segmentRectS.Delete(x!), x => x != null, MH.UI.Res.IconXCross, _loc.Get(_loc.Delete));
   }
 
   private void _reloadSegmentToolTip(SegmentM? segment) {

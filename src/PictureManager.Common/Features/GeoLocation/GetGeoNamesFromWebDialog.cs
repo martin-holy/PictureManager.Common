@@ -1,7 +1,6 @@
 ﻿using MH.UI.Dialogs;
 using MH.Utils.Localization;
 using PictureManager.Common.Features.MediaItem.Image;
-using PictureManager.Common.Localization;
 using System.Linq;
 using System.Reflection;
 using System.Threading;
@@ -23,14 +22,15 @@ public sealed class GetGeoNamesFromWebDialog : ProgressDialog<ImageM> {
     }
 
     public static void Register() { }
-  }
 
-  static GetGeoNamesFromWebDialog() { _loc.Register(); }
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
+  }
 
   private readonly CoreR _coreR;
 
   public GetGeoNamesFromWebDialog(ImageM[] items, CoreR coreR) :
-    base(L.Get(_loc.Title), Res.IconLocationCheckin, items) {
+    base(_loc.Get(_loc.Title), Res.IconLocationCheckin, items) {
     _coreR = coreR;
     RunSync = true;
     _autoStart = true;

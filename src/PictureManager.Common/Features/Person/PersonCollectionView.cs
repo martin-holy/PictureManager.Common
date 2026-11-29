@@ -27,20 +27,32 @@ public class PersonCollectionView : CollectionView<PersonM> {
     }
 
     public static void Register() { }
+
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
   }
 
-  static PersonCollectionView() {
-    _loc.Register();
+  private void _localize() {
+    Name = _loc.Get(_loc.Title);
+  }
 
-    _sortFields = [
-      new SortField<PersonM>("Name", L.Get(_loc.SortFieldName), x => x.Name, StringComparer.CurrentCultureIgnoreCase)
-    ];
+  private static void _localizeStatic() {
+    _sortFields[0].Title = _loc.Get(_loc.SortFieldName);
   }
 
   private static readonly IReadOnlyList<SortField<PersonM>> _sortFields;
 
-  public PersonCollectionView() : base(Res.IconPeopleMultiple, L.Get(_loc.Title), [ViewMode.ThumbSmall, ViewMode.List, ViewMode.Tiles]) {
+  static PersonCollectionView() {
+    _sortFields = [
+      new SortField<PersonM>("Name", _loc.Get(_loc.SortFieldName), x => x.Name, StringComparer.CurrentCultureIgnoreCase)
+    ];
+
+    LocalizationManager.LanguageChanged += _localizeStatic;
+  }
+
+  public PersonCollectionView() : base(Res.IconPeopleMultiple, _loc.Get(_loc.Title), [ViewMode.ThumbSmall, ViewMode.List, ViewMode.Tiles]) {
     DefaultSortField = _sortFields[0];
+    LocalizationManager.LanguageChanged += _localize;
   }
 
   public override IEnumerable<GroupByItem<PersonM>> GetGroupByItems(IEnumerable<PersonM> source) {

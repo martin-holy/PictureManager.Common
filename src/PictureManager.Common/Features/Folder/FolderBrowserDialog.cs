@@ -2,7 +2,6 @@
 using MH.Utils.BaseClasses;
 using MH.Utils.Localization;
 using MH.Utils.Tree;
-using PictureManager.Common.Localization;
 using System;
 using System.IO;
 using System.Reflection;
@@ -25,9 +24,10 @@ public sealed class FolderBrowserDialog : Dialog {
     }
 
     public static void Register() { }
-  }
 
-  static FolderBrowserDialog() { _loc.Register(); }
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
+  }
 
   private FolderTreeViewItem? _selectedFolder;
 
@@ -36,9 +36,9 @@ public sealed class FolderBrowserDialog : Dialog {
 
   public new RelayCommand OkCommand { get; }
 
-  public FolderBrowserDialog() : base(L.Get(_loc.Title), Res.IconFolder) {
+  public FolderBrowserDialog() : base(_loc.Get(_loc.Title), Res.IconFolder) {
     TreeView.ItemSelectedEvent += (_, item) => SelectedFolder = item as FolderTreeViewItem;
-    OkCommand = new(() => SetResult(this, 1), () => SelectedFolder != null, null, L.Get(_loc.Ok));
+    OkCommand = new(() => SetResult(this, 1), () => SelectedFolder != null, null, _loc.Get(_loc.Ok));
     Buttons = [
       new(OkCommand, true),
       new(CloseCommand, false, true)

@@ -2,7 +2,6 @@
 using MH.Utils.Localization;
 using MH.Utils.Tree;
 using PictureManager.Common.Features.CategoryGroup;
-using PictureManager.Common.Localization;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -27,9 +26,15 @@ public sealed class TreeViewSearchVM : ObservableObject {
     }
 
     public static void Register() { }
+
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
   }
 
-  static TreeViewSearchVM() { _loc.Register(); }
+  private void _localize() {
+    OpenCommand.Text = _loc.Get(_loc.Open);
+    CloseCommand.Text = _loc.Get(_loc.Close);
+  }
 
   private readonly TreeViewCategoriesVM _tvc;
   private string _searchText = string.Empty;
@@ -45,9 +50,11 @@ public sealed class TreeViewSearchVM : ObservableObject {
 
   public TreeViewSearchVM(TreeViewCategoriesVM tvc) {
     _tvc = tvc;
-    OpenCommand = new(Open, Res.IconMagnify, L.Get(_loc.Open));
-    CloseCommand = new(() => IsOpen = false, MH.UI.Res.IconXCross, L.Get(_loc.Close));
+    OpenCommand = new(Open, Res.IconMagnify, _loc.Get(_loc.Open));
+    CloseCommand = new(() => IsOpen = false, MH.UI.Res.IconXCross, _loc.Get(_loc.Close));
     NavigateToCommand = new(NavigateTo);
+
+    LocalizationManager.LanguageChanged += _localize;
   }
 
   private void NavigateTo(TreeViewSearchItemM? item) {

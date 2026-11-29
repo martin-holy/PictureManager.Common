@@ -4,7 +4,6 @@ using MH.Utils.BaseClasses;
 using MH.Utils.Localization;
 using PictureManager.Common.Features.MediaItem.Image;
 using PictureManager.Common.Features.MediaItem.Video;
-using PictureManager.Common.Localization;
 using System;
 using System.Reflection;
 using System.Threading;
@@ -34,9 +33,17 @@ public sealed class SlideshowVM : ObservableObject {
     }
 
     public static void Register() { }
+
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
   }
 
-  static SlideshowVM() { _loc.Register(); }
+  private void _localize() {
+    OnPropertyChanged(nameof(TxtInterval));
+    OnPropertyChanged(nameof(TxtPlayPanoramicImages));
+    StartCommand.Text = _loc.Get(_loc.Start);
+    StopCommand.Text = _loc.Get(_loc.Stop);
+  }
 
   private ZoomAndPan? _zoomAndPan;
   private bool _isTimerOn;
@@ -52,16 +59,17 @@ public sealed class SlideshowVM : ObservableObject {
   public int Interval { get => _interval; set { _interval = value; OnPropertyChanged(); } }
   public SlideshowState State { get => _state; set { _state = value; OnPropertyChanged(); } }
 
-  public string TxtInterval { get; } = L.Get(_loc.TxtInterval);
-  public string TxtPlayPanoramicImages { get; } = L.Get(_loc.TxtPlayPanoramicImages);
+  public string TxtInterval => _loc.Get(_loc.TxtInterval);
+  public string TxtPlayPanoramicImages => _loc.Get(_loc.TxtPlayPanoramicImages);
 
   public RelayCommand StartCommand { get; }
   public RelayCommand StopCommand { get; }
 
   public SlideshowVM(MediaViewerVM mediaViewer) {
     _mediaViewer = mediaViewer;
-    StartCommand = new(_slideshow, MH.UI.Res.IconPlay, L.Get(_loc.Start));
-    StopCommand = new(_slideshow, MH.UI.Res.IconStop, L.Get(_loc.Stop));
+    StartCommand = new(_slideshow, MH.UI.Res.IconPlay, _loc.Get(_loc.Start));
+    StopCommand = new(_slideshow, MH.UI.Res.IconStop, _loc.Get(_loc.Stop));
+    LocalizationManager.LanguageChanged += _localize;
   }
 
   /// <summary>

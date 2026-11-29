@@ -4,7 +4,6 @@ using MH.Utils.BaseClasses;
 using MH.Utils.Localization;
 using PictureManager.Common.Features.Common;
 using PictureManager.Common.Features.Segment;
-using PictureManager.Common.Localization;
 using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
@@ -31,9 +30,10 @@ public sealed class PersonDetailVM : ObservableObject {
     }
 
     public static void Register() { }
-  }
 
-  static PersonDetailVM() { _loc.Register(); }
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
+  }
 
   private readonly PersonS _personS;
   private readonly SegmentS _segmentS;
@@ -106,12 +106,12 @@ public sealed class PersonDetailVM : ObservableObject {
       GroupByItems.GetKeywordsInGroup(items)
     };
 
-    AllSegments.Name = L.Get(_loc.AllSegmentsTitle);
+    AllSegments.Name = _loc.Get(_loc.AllSegmentsTitle);
     AllSegments.Reload([.. items], GroupMode.ThenByRecursive, groupByItems, true, true);
   }
 
   private void _reloadTopSegments() {
-    TopSegments.Name = L.Get(_loc.TopSegmentsTitle);
+    TopSegments.Name = _loc.Get(_loc.TopSegmentsTitle);
     TopSegments.Reload(
       PersonM!.TopSegments == null
         ? []

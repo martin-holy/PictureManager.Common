@@ -2,7 +2,6 @@
 using MH.Utils;
 using MH.Utils.BaseClasses;
 using MH.Utils.Localization;
-using PictureManager.Common.Localization;
 using System;
 using System.IO;
 using System.Reflection;
@@ -31,21 +30,22 @@ public sealed class ExportSegmentsDialog : ParallelProgressDialog<SegmentM> {
     }
 
     public static void Register() { }
-  }
 
-  static ExportSegmentsDialog() { _loc.Register(); }
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
+  }
 
   private string? _destDir;
 
   public string? DestDir { get => _destDir; set { _destDir = value; OnPropertyChanged(); } }
-  public string ExportToText { get; } = L.Get(_loc.TxtExportTo);
+  public string ExportToText { get; } = _loc.Get(_loc.TxtExportTo);
   public AsyncRelayCommand? OpenFolderBrowserCommand { get; }
 
-  public ExportSegmentsDialog(SegmentM[] items) : base(L.Get(_loc.Title), Res.IconSegment, items, null, L.Get(_loc.BtnExport)) {
-    OpenFolderBrowserCommand = new(_openFolderBrowser, Res.IconFolder, L.Get(_loc.OpenFolderBrowser));
+  public ExportSegmentsDialog(SegmentM[] items) : base(_loc.Get(_loc.Title), Res.IconSegment, items, null, _loc.Get(_loc.BtnExport)) {
+    OpenFolderBrowserCommand = new(_openFolderBrowser, Res.IconFolder, _loc.Get(_loc.OpenFolderBrowser));
   }
 
-  public ExportSegmentsDialog(SegmentM[] items, string destDir) : base(L.Get(_loc.Title), Res.IconSegment, items) {
+  public ExportSegmentsDialog(SegmentM[] items, string destDir) : base(_loc.Get(_loc.Title), Res.IconSegment, items) {
     _destDir = destDir;
     _autoStart = true;
   }

@@ -4,7 +4,6 @@ using MH.Utils.BaseClasses;
 using MH.Utils.EventsArgs;
 using MH.Utils.Localization;
 using PictureManager.Common.Features.Common;
-using PictureManager.Common.Localization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -32,16 +31,19 @@ public class MediaItemCollectionView : CollectionView<MediaItemM> {
     }
 
     public static void Register() { }
+
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
   }
 
-  static MediaItemCollectionView() {
-    _loc.Register();
+  private void _localize() {
+    Name = _loc.Get(_loc.Title);
+  }
 
-    SortFields = [
-      new SortField<MediaItemM>("File name", L.Get(_loc.SortFieldFileName), x => x.FileName, StringComparer.CurrentCultureIgnoreCase),
-      new SortField<MediaItemM>("Modified", L.Get(_loc.SortFieldLastWriteTime), x => new System.IO.FileInfo(x.FilePath).LastWriteTime),
-      new SortField<MediaItemM>("Created", L.Get(_loc.SortFieldCreationTime), x => new System.IO.FileInfo(x.FilePath).CreationTime)
-    ];
+  private static void _localizeStatic() {
+    SortFields[0].Title = _loc.Get(_loc.SortFieldFileName);
+    SortFields[1].Title = _loc.Get(_loc.SortFieldLastWriteTime);
+    SortFields[2].Title = _loc.Get(_loc.SortFieldCreationTime);
   }
 
   private double _thumbScale;
@@ -53,13 +55,24 @@ public class MediaItemCollectionView : CollectionView<MediaItemM> {
 
   public RelayCommand ThumbScaleChangedCommand { get; }
 
+  static MediaItemCollectionView() {
+    SortFields = [
+      new SortField<MediaItemM>("File name",  _loc.Get(_loc.SortFieldFileName), x => x.FileName, StringComparer.CurrentCultureIgnoreCase),
+      new SortField<MediaItemM>("Modified", _loc.Get(_loc.SortFieldLastWriteTime), x => new System.IO.FileInfo(x.FilePath).LastWriteTime),
+      new SortField<MediaItemM>("Created", _loc.Get(_loc.SortFieldCreationTime), x => new System.IO.FileInfo(x.FilePath).CreationTime)
+    ];
+
+    LocalizationManager.LanguageChanged += _localizeStatic;
+  }
+
   public MediaItemCollectionView(double thumbScale) :
-    base(Res.IconImageMultiple, L.Get(_loc.Title), [ViewMode.ThumbBig]) {
+    base(Res.IconImageMultiple, _loc.Get(_loc.Title), [ViewMode.ThumbBig]) {
 
     ThumbScale = thumbScale;
     ThumbScaleChangedCommand = new(_onThumbScaleChanged);
     DefaultSortField = SortFields.SingleOrDefault(x => x.Name.Equals(Core.Settings.MediaItem.SortField), SortFields[0]);
     DefaultSortOrder = Core.Settings.MediaItem.SortOrder;
+    LocalizationManager.LanguageChanged += _localize;
   }
 
   private void _onThumbScaleChanged() =>

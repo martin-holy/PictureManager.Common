@@ -26,20 +26,32 @@ public class SegmentCollectionView : CollectionView<SegmentM> {
     }
 
     public static void Register() { }
+
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
   }
 
-  static SegmentCollectionView() {
-    _loc.Register();
+  private void _localize() {
+    Name = _loc.Get(_loc.Title);
+  }
 
-    _sortFields = [
-      new SortField<SegmentM>("File name", L.Get(_loc.SortFieldFileName), x => x.MediaItem.FileName, StringComparer.CurrentCultureIgnoreCase)
-    ];
+  private static void _localizeStatic() {
+    _sortFields[0].Title = _loc.Get(_loc.SortFieldFileName);
   }
 
   private static readonly IReadOnlyList<SortField<SegmentM>> _sortFields;
 
-  public SegmentCollectionView() : base(Res.IconSegment, L.Get(_loc.Title), [ViewMode.ThumbSmall]) {
+  static SegmentCollectionView() {
+    _sortFields = [
+      new SortField<SegmentM>("File name", L.Get(_loc.SortFieldFileName), x => x.MediaItem.FileName, StringComparer.CurrentCultureIgnoreCase)
+    ];
+
+    LocalizationManager.LanguageChanged += _localizeStatic;
+  }
+
+  public SegmentCollectionView() : base(Res.IconSegment, _loc.Get(_loc.Title), [ViewMode.ThumbSmall]) {
     DefaultSortField = _sortFields[0];
+    LocalizationManager.LanguageChanged += _localize;
   }
 
   public override IEnumerable<GroupByItem<SegmentM>> GetGroupByItems(IEnumerable<SegmentM> source) {

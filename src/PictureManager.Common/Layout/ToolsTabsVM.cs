@@ -4,7 +4,6 @@ using MH.Utils.Interfaces;
 using MH.Utils.Localization;
 using MH.Utils.Tree;
 using PictureManager.Common.Features.Person;
-using PictureManager.Common.Localization;
 using PictureManager.Common.Utils;
 using System.Collections.Generic;
 using System.Linq;
@@ -35,9 +34,19 @@ public sealed class ToolsTabsVM : TabControl {
     }
 
     public static void Register() { }
+
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
   }
 
-  static ToolsTabsVM() { _loc.Register(); }
+  private void _localize() {
+    NoTabsText = _loc.Get(_loc.NoTabsText);
+  }
+
+  private static void _localizeStatic() {
+    OpenPersonTabCommand.Text = _loc.Get(_loc.PersonDetailOpen);
+    OpenPeopleTabCommand.Text = _loc.Get(_loc.PeopleOpen);
+  }
 
   public PeopleToolsTabVM? PeopleTab { get; private set; }
   public PersonDetailVM? PersonDetailTab { get; private set; }
@@ -45,22 +54,27 @@ public sealed class ToolsTabsVM : TabControl {
   public static RelayCommand<PersonM> OpenPersonTabCommand { get; set; } = null!;
   public static AsyncRelayCommand OpenPeopleTabCommand { get; set; } = null!;
 
+  static ToolsTabsVM() {
+    LocalizationManager.LanguageChanged += _localizeStatic;
+  }
+
   public ToolsTabsVM() : base(new(Dock.Top) { EndSlot = new SlidePanelPinButton(), JustifyTabSize = true }) {
-    NoTabsText = L.Get(_loc.NoTabsText);
-    OpenPersonTabCommand = new(_openPersonTab, Res.IconInformation, L.Get(_loc.PersonDetailOpen));
-    OpenPeopleTabCommand = new(_ => OpenPeopleTab(null), Res.IconPeopleMultiple, L.Get(_loc.PeopleOpen));
+    NoTabsText = _loc.Get(_loc.NoTabsText);
+    OpenPersonTabCommand = new(_openPersonTab, Res.IconInformation, _loc.Get(_loc.PersonDetailOpen));
+    OpenPeopleTabCommand = new(_ => OpenPeopleTab(null), Res.IconPeopleMultiple, _loc.Get(_loc.PeopleOpen));
+    LocalizationManager.LanguageChanged += _localize;
   }
 
   public async Task OpenPeopleTab(PersonM[]? people) {
     PeopleTab ??= new();
     await PeopleTab.Reload(people);
-    Activate(Res.IconPeopleMultiple, L.Get(_loc.PeopleTabName), PeopleTab);
+    Activate(Res.IconPeopleMultiple, _loc.Get(_loc.PeopleTabName), PeopleTab);
   }
 
   private void _openPersonTab(PersonM? person) {
     PersonDetailTab ??= new(Core.S.Person, Core.S.Segment);
     PersonDetailTab.Reload(person);
-    Activate(Res.IconPeople, L.Get(_loc.PersonDetailTabName), PersonDetailTab);
+    Activate(Res.IconPeople, _loc.Get(_loc.PersonDetailTabName), PersonDetailTab);
   }
 
   public override IEnumerable<ITreeItem> ItemMenuFactory(object item) =>

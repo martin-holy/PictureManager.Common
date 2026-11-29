@@ -4,7 +4,6 @@ using MH.Utils.Extensions;
 using MH.Utils.Localization;
 using PictureManager.Common.Features.CategoryGroup;
 using PictureManager.Common.Features.MediaItem;
-using PictureManager.Common.Localization;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -34,21 +33,22 @@ public sealed class PeopleToolsTabVM : PersonCollectionView {
     }
 
     public static void Register() { }
-  }
 
-  static PeopleToolsTabVM() { _loc.Register(); }
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
+  }
 
   private static async Task<IEnumerable<PersonM>> _getPeople() {
     var md = new MessageDialog(
-      L.Get(_loc.LoadFromTitle),
-      L.Get(_loc.LoadFromMessage),
+      _loc.Get(_loc.LoadFromTitle),
+      _loc.Get(_loc.LoadFromMessage),
       Res.IconPeople,
       true);
 
     md.Buttons = [
-      new(md.SetResult(1, null, L.Get(_loc.BtnLoadFromThumbnails)), true),
-      new(md.SetResult(2, null, L.Get(_loc.BtnLoadFromMediaViewer))),
-      new(md.SetResult(3, null, L.Get(_loc.BtnLoadFromAllPeople)))
+      new(md.SetResult(1, null, _loc.Get(_loc.BtnLoadFromThumbnails)), true),
+      new(md.SetResult(2, null, _loc.Get(_loc.BtnLoadFromMediaViewer))),
+      new(md.SetResult(3, null, _loc.Get(_loc.BtnLoadFromAllPeople)))
     ];
 
     var result = await Dialog.ShowAsync(md);

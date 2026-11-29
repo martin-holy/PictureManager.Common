@@ -8,7 +8,6 @@ using PictureManager.Common.Features.MediaItem;
 using PictureManager.Common.Features.Person;
 using PictureManager.Common.Features.Segment;
 using PictureManager.Common.Features.Viewer;
-using PictureManager.Common.Localization;
 
 namespace PictureManager.Common;
 
@@ -28,9 +27,13 @@ public class CoreS(CoreR coreR) : ObservableObject {
     }
 
     public static void Register() { }
-  }
 
-  static CoreS() { _loc.Register(); }
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
+
+    public static string Format(string key, params object?[] args) =>
+      LocalizationManager.Format(_assembly, key, args);
+  }
 
   public FolderS Folder { get; } = new();
   public MediaItemS MediaItem { get; } = new(coreR.MediaItem, coreR.Image, coreR.Video);
@@ -47,7 +50,7 @@ public class CoreS(CoreR coreR) : ObservableObject {
 
   private void OnFolderCreated(object? sender, FolderM item) {
     if (item is not DriveM drive || !coreR.Viewer.All.Any(x => x.IsDefault)) return;
-    Log.Warning(L.Format(_loc.WarnNewDriveDetectedTitle, drive.Name), L.Get(_loc.WarnNewDriveDetectedMessage));
+    Log.Warning(_loc.Format(_loc.WarnNewDriveDetectedTitle, drive.Name), _loc.Get(_loc.WarnNewDriveDetectedMessage));
   }
 
   private void OnPersonDeleted(object? sender, PersonM item) {

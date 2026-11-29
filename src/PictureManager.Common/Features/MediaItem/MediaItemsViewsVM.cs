@@ -8,7 +8,6 @@ using PictureManager.Common.Features.Keyword;
 using PictureManager.Common.Features.Person;
 using PictureManager.Common.Features.Rating;
 using PictureManager.Common.Features.Segment;
-using PictureManager.Common.Localization;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -59,9 +58,23 @@ public sealed class MediaItemsViewsVM : ObservableObject {
     }
 
     public static void Register() { }
+
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
   }
 
-  static MediaItemsViewsVM() { _loc.Register(); }
+  private static void _localizeStatic() {
+    FilterSetAndCommand.Text = _loc.Get(_loc.FilterSetAnd);
+    FilterSetOrCommand.Text = _loc.Get(_loc.FilterSetOr);
+    FilterSetNotCommand.Text = _loc.Get(_loc.FilterSetNot);
+    AddViewCommand.Text = _loc.Get(_loc.AddView);
+    CopyPathsCommand.Text = _loc.Get(_loc.CopyPaths);
+    LoadByTagCommand.Text = _loc.Get(_loc.LoadByTag);
+    RebuildThumbnailsCommand.Text = _loc.Get(_loc.RebuildThumbnails);
+    ViewModifiedCommand.Text = _loc.Get(_loc.LoadModified);
+    CompareAverageHashCommand.Text = _loc.Get(_loc.CompareAverageHash);
+    ComparePHashCommand.Text = _loc.Get(_loc.ComparePHash);
+  }
 
   private readonly List<MediaItemsViewVM> _all = [];
   private MediaItemsViewVM? _current;
@@ -80,22 +93,26 @@ public sealed class MediaItemsViewsVM : ObservableObject {
 
   public event EventHandler? CurrentViewSelectionChangedEvent;
 
-  public MediaItemsViewsVM() {
-    FilterSetAndCommand = new(item => Current!.Filter.Set(item, DisplayFilter.And), _ => Current != null, Res.IconFilter, L.Get(_loc.FilterSetAnd));
-    FilterSetOrCommand = new(item => Current!.Filter.Set(item, DisplayFilter.Or), _ => Current != null, Res.IconFilter, L.Get(_loc.FilterSetOr));
-    FilterSetNotCommand = new(item => Current!.Filter.Set(item, DisplayFilter.Not), _ => Current != null, Res.IconFilter, L.Get(_loc.FilterSetNot));
+  static MediaItemsViewsVM() {
+    LocalizationManager.LanguageChanged += _localizeStatic;
+  }
 
-    AddViewCommand = new(() => _addView(L.Get(_loc.TabNameEmpty)), Res.IconTabPlus, L.Get(_loc.AddView));
+  public MediaItemsViewsVM() {
+    FilterSetAndCommand = new(item => Current!.Filter.Set(item, DisplayFilter.And), _ => Current != null, Res.IconFilter, _loc.Get(_loc.FilterSetAnd));
+    FilterSetOrCommand = new(item => Current!.Filter.Set(item, DisplayFilter.Or), _ => Current != null, Res.IconFilter, _loc.Get(_loc.FilterSetOr));
+    FilterSetNotCommand = new(item => Current!.Filter.Set(item, DisplayFilter.Not), _ => Current != null, Res.IconFilter, _loc.Get(_loc.FilterSetNot));
+
+    AddViewCommand = new(() => _addView(_loc.Get(_loc.TabNameEmpty)), Res.IconTabPlus, _loc.Get(_loc.AddView));
     CopyPathsCommand = new(
       () => Clipboard.SetText(string.Join("\n", Current!.Selected.Items.Select(x => x.FilePath))),
-      () => Current?.Selected.Items.Any() == true, null, L.Get(_loc.CopyPaths));
-    LoadByTagCommand = new(LoadByTag, null, L.Get(_loc.LoadByTag));
+      () => Current?.Selected.Items.Any() == true, null, _loc.Get(_loc.CopyPaths));
+    LoadByTagCommand = new(LoadByTag, null, _loc.Get(_loc.LoadByTag));
     RebuildThumbnailsCommand = new(
       x => _rebuildThumbnails(x, Keyboard.IsShiftOn()),
-      x => x != null || Current?.Root.Source.Count > 0, null, L.Get(_loc.RebuildThumbnails));
-    ViewModifiedCommand = new(_viewModified, Res.IconImageMultiple, L.Get(_loc.LoadModified));
-    CompareAverageHashCommand = new(_ => _current!.CompareImages(c => c.CompareAverageHash()), () => _current != null, Res.IconCompare, L.Get(_loc.CompareAverageHash));
-    ComparePHashCommand = new(_ => _current!.CompareImages(c => c.ComparePHash()), () => _current != null, Res.IconCompare, L.Get(_loc.ComparePHash));
+      x => x != null || Current?.Root.Source.Count > 0, null, _loc.Get(_loc.RebuildThumbnails));
+    ViewModifiedCommand = new(_viewModified, Res.IconImageMultiple, _loc.Get(_loc.LoadModified));
+    CompareAverageHashCommand = new(_ => _current!.CompareImages(c => c.CompareAverageHash()), () => _current != null, Res.IconCompare, _loc.Get(_loc.CompareAverageHash));
+    ComparePHashCommand = new(_ => _current!.CompareImages(c => c.ComparePHash()), () => _current != null, Res.IconCompare, _loc.Get(_loc.ComparePHash));
   }
 
   public void RemoveMediaItems(IList<MediaItemM> items) {
@@ -180,8 +197,8 @@ public sealed class MediaItemsViewsVM : ObservableObject {
       : item switch {
         RatingTreeM rating => rating.Rating.Value.ToString(),
         PersonM person => person.Name,
-        PersonM[] => L.Get(_loc.TabNamePeople),
-        SegmentM[] => L.Get(_loc.TabNameSegments),
+        PersonM[] => _loc.Get(_loc.TabNamePeople),
+        SegmentM[] => _loc.Get(_loc.TabNameSegments),
         KeywordM keyword => keyword.Name,
         GeoNameM geoName => geoName.Name,
         _ => string.Empty
@@ -215,7 +232,7 @@ public sealed class MediaItemsViewsVM : ObservableObject {
 
   private async Task<Task> _viewModified(CancellationToken token) {
     var mis = await MediaItemS.FilterByViewer([.. Core.R.MediaItem.GetModified()], Core.S.Viewer, token);
-    return _addView(L.Get(_loc.TabNameModified)).LoadByTag(mis, false, token);
+    return _addView(_loc.Get(_loc.TabNameModified)).LoadByTag(mis, false, token);
   }
 
   public Task ViewMediaItems(MediaItemM[] items, string name, CancellationToken token) =>

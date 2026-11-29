@@ -8,7 +8,6 @@ using MH.Utils.Tree;
 using PictureManager.Common.Features.Keyword;
 using PictureManager.Common.Features.Person;
 using PictureManager.Common.Interfaces;
-using PictureManager.Common.Localization;
 using System;
 using System.Linq;
 using System.Reflection;
@@ -55,9 +54,24 @@ public sealed class SegmentVM : ObservableObject {
     }
 
     public static void Register() { }
+
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
+
+    public static string FormatPlural(string key, int count, params object?[] args) =>
+      LocalizationManager.FormatPlural(_assembly, key, count, args);
   }
 
-  static SegmentVM() { _loc.Register(); }
+  private static void _localizeStatic() {
+    AddEmptyViewCommand.Text = _loc.Get(_loc.AddEmptyView);
+    LoadByKeywordCommand.Text = _loc.Get(_loc.LoadByKeyword);
+    LoadByPersonCommand.Text = _loc.Get(_loc.LoadByPerson);
+    AddSelectedToPersonsTopSegmentsCommand.Text = _loc.Get(_loc.AddToPersonTopSegments);
+    RemoveSelectedFromPersonsTopSegmentsCommand.Text = _loc.Get(_loc.RemoveFromPersonTopSegments);
+    SetSelectedAsSamePersonCommand.Text = _loc.Get(_loc.SetAsSamePerson);
+    SetSelectedAsUnknownCommand.Text = _loc.Get(_loc.SetAsUnknown);
+    DeleteSelectedCommand.Text = _loc.Get(_loc.Delete);
+  }
 
   private readonly CoreVM _coreVM;
   private readonly SegmentS _s;
@@ -80,6 +94,10 @@ public sealed class SegmentVM : ObservableObject {
   public static AsyncRelayCommand SetSelectedAsUnknownCommand { get; set; } = null!;
   public static AsyncRelayCommand DeleteSelectedCommand { get; set; } = null!;
 
+  static SegmentVM() {
+    LocalizationManager.LanguageChanged += _localizeStatic;
+  }
+
   public SegmentVM(CoreVM coreVM, SegmentS s, SegmentR r) {
     _coreVM = coreVM;
     _s = s;
@@ -87,20 +105,20 @@ public sealed class SegmentVM : ObservableObject {
     Views = new(_s);
     Rect = new(s.Rect);
 
-    AddEmptyViewCommand = new(_addEmptyView, Res.IconTabPlus, L.Get(_loc.AddEmptyView));
-    LoadByKeywordCommand = new((x, _) => _loadBy(x!), x => x != null, Res.IconSegment, L.Get(_loc.LoadByKeyword));
-    LoadByPersonCommand = new((x, _) => _loadBy(x!), x => x != null, Res.IconSegment, L.Get(_loc.LoadByPerson));
-    AddSelectedToPersonsTopSegmentsCommand = new(_addSelectedToPersonsTopSegments, _canAddSelectedToPersonsTopSegments, Res.IconSegmentAdd, L.Get(_loc.AddToPersonTopSegments));
-    RemoveSelectedFromPersonsTopSegmentsCommand = new(_removeSelectedFromPersonsTopSegments, _canRemoveSelectedFromPersonsTopSegments, Res.IconSegmentRemove, L.Get(_loc.RemoveFromPersonTopSegments));
-    SetSelectedAsSamePersonCommand = new(_setSelectedAsSamePerson, Res.IconEquals, L.Get(_loc.SetAsSamePerson));
-    SetSelectedAsUnknownCommand = new(_setSelectedAsUnknown, _canSetSelectedAsUnknown, Res.IconUnknownSegment, L.Get(_loc.SetAsUnknown));
-    DeleteSelectedCommand = new(_deleteSelected, _canDeleteSelected, Res.IconSegmentDelete, L.Get(_loc.Delete));
+    AddEmptyViewCommand = new(_addEmptyView, Res.IconTabPlus, _loc.Get(_loc.AddEmptyView));
+    LoadByKeywordCommand = new((x, _) => _loadBy(x!), x => x != null, Res.IconSegment, _loc.Get(_loc.LoadByKeyword));
+    LoadByPersonCommand = new((x, _) => _loadBy(x!), x => x != null, Res.IconSegment, _loc.Get(_loc.LoadByPerson));
+    AddSelectedToPersonsTopSegmentsCommand = new(_addSelectedToPersonsTopSegments, _canAddSelectedToPersonsTopSegments, Res.IconSegmentAdd, _loc.Get(_loc.AddToPersonTopSegments));
+    RemoveSelectedFromPersonsTopSegmentsCommand = new(_removeSelectedFromPersonsTopSegments, _canRemoveSelectedFromPersonsTopSegments, Res.IconSegmentRemove, _loc.Get(_loc.RemoveFromPersonTopSegments));
+    SetSelectedAsSamePersonCommand = new(_setSelectedAsSamePerson, Res.IconEquals, _loc.Get(_loc.SetAsSamePerson));
+    SetSelectedAsUnknownCommand = new(_setSelectedAsUnknown, _canSetSelectedAsUnknown, Res.IconUnknownSegment, _loc.Get(_loc.SetAsUnknown));
+    DeleteSelectedCommand = new(_deleteSelected, _canDeleteSelected, Res.IconSegmentDelete, _loc.Get(_loc.Delete));
 
     _s.Selected.ItemsChangedEvent += _onSelectedSegmentsChanged;
   }
 
   private void _addEmptyView() {
-    _coreVM.MainTabs.Activate(Res.IconSegment, L.Get(SegmentsViewsVM._loc.TabName), Views);
+    _coreVM.MainTabs.Activate(Res.IconSegment, _loc.Get(SegmentsViewsVM._loc.TabName), Views);
     Views.AddEmptyView();
   }
 
@@ -135,15 +153,15 @@ public sealed class SegmentVM : ObservableObject {
     _s.Selected.Items.Count > 0;
 
   private static async Task _setAsUnknown(SegmentM[] segments, SegmentR r) {
-    var msg = L.FormatPlural(_loc.SetAsUnknownMessage, segments.Length);
-    if (await Dialog.ShowAsync(new MessageDialog(L.Get(_loc.SetAsUnknownTitle), msg, MH.UI.Res.IconQuestion, true)) != 1) return;
+    var msg = _loc.FormatPlural(_loc.SetAsUnknownMessage, segments.Length);
+    if (await Dialog.ShowAsync(new MessageDialog(_loc.Get(_loc.SetAsUnknownTitle), msg, MH.UI.Res.IconQuestion, true)) != 1) return;
     r.ChangePerson(null, segments, segments.GetPeople().ToArray());
   }
 
   private async Task _deleteSelected(CancellationToken token) {
     var items = _s.Selected.Items.ToArray();
-    var msg = L.FormatPlural(_loc.DeleteMessage, items.Length);
-    if (await Dialog.ShowAsync(new MessageDialog(L.Get(_loc.DeleteTitle), msg, MH.UI.Res.IconQuestion, true)) != 1) return;
+    var msg = _loc.FormatPlural(_loc.DeleteMessage, items.Length);
+    if (await Dialog.ShowAsync(new MessageDialog(_loc.Get(_loc.DeleteTitle), msg, MH.UI.Res.IconQuestion, true)) != 1) return;
     _r.ItemsDelete(items);
   }
 

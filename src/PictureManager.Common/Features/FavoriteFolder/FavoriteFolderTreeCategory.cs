@@ -2,7 +2,6 @@
 using MH.Utils.BaseClasses;
 using MH.Utils.Localization;
 using PictureManager.Common.Features.Folder;
-using PictureManager.Common.Localization;
 using System.Reflection;
 
 namespace PictureManager.Common.Features.FavoriteFolder;
@@ -22,16 +21,31 @@ public sealed class FavoriteFolderTreeCategory : TreeCategory<FavoriteFolderM> {
     }
 
     public static void Register() { }
+
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
   }
 
-  static FavoriteFolderTreeCategory() { _loc.Register(); }
+  private void _localize() {
+    Name = _loc.Get(_loc.Title);
+  }
+
+  private static void _localizeStatic() {
+    AddToFavoritesCommand.Text = _loc.Get(_loc.Add);
+  }
 
   public static RelayCommand<FolderM> AddToFavoritesCommand { get; set; } = null!;
 
+  static FavoriteFolderTreeCategory() {
+    LocalizationManager.LanguageChanged += _localizeStatic;
+  }
+
   public FavoriteFolderTreeCategory(FavoriteFolderR r) :
-    base(new(), Res.IconFolderStar, L.Get(_loc.Title), (int)Category.FavoriteFolders, r) {
+    base(new(), Res.IconFolderStar, _loc.Get(_loc.Title), (int)Category.FavoriteFolders, r) {
     CanMoveItem = true;
-    AddToFavoritesCommand = new(x => r.ItemCreate(x!), x => x != null, null, L.Get(_loc.Add));
+    AddToFavoritesCommand = new(x => r.ItemCreate(x!), x => x != null, null, _loc.Get(_loc.Add));
+
+    LocalizationManager.LanguageChanged += _localize;
   }
 
   protected override void _onItemSelected(object o) =>

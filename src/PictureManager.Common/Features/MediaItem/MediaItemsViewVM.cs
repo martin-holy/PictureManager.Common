@@ -6,7 +6,6 @@ using MH.Utils.Extensions;
 using MH.Utils.Localization;
 using MH.Utils.Tree;
 using PictureManager.Common.Features.MediaItem.Image;
-using PictureManager.Common.Localization;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -34,9 +33,17 @@ public class MediaItemsViewVM : MediaItemCollectionView {
     }
 
     public static void Register() { }
+
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
+
+    public static string Format(string key, params object?[] args) =>
+      LocalizationManager.Format(_assembly, key, args);
   }
 
-  static MediaItemsViewVM() { _loc.Register(); }
+  private void _localize() {
+    OnPropertyChanged(nameof(TxtLoading));
+  }
 
   private bool _isLoading;
   private bool _showThumbInfo = true;
@@ -51,8 +58,8 @@ public class MediaItemsViewVM : MediaItemCollectionView {
   public bool IsLoading { get => _isLoading; set { _isLoading = value; OnPropertyChanged(); } }
   public bool ShowThumbInfo { get => _showThumbInfo; set { _showThumbInfo = value; OnPropertyChanged(); } }
 
-  public string TxtLoading { get; } = L.Get(_loc.TxtLoading);
-  public string TxtImporting => L.Format(_loc.TxtImporting, Import.Count);
+  public string TxtLoading => _loc.Get(_loc.TxtLoading);
+  public string TxtImporting => _loc.Format(_loc.TxtImporting, Import.Count);
 
   public RelayCommand SelectAllCommand { get; }
 
@@ -65,6 +72,7 @@ public class MediaItemsViewVM : MediaItemCollectionView {
     PropertyChanged += _onPropertyChanged;
     FilterAppliedEvent += _onFilterApplied;
     Import.Bind(nameof(MediaItemsImport.Count), x => x.Count, _ => OnPropertyChanged(nameof(TxtImporting)), false);
+    LocalizationManager.LanguageChanged += _localize;
   }
 
   private void _onPropertyChanged(object? sender, PropertyChangedEventArgs e) {

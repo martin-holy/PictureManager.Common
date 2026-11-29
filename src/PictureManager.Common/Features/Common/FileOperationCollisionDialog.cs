@@ -5,7 +5,6 @@ using MH.Utils.Extensions;
 using MH.Utils.Localization;
 using PictureManager.Common.Features.Folder;
 using PictureManager.Common.Features.MediaItem;
-using PictureManager.Common.Localization;
 using PictureManager.Common.Utils;
 using System;
 using System.IO;
@@ -46,9 +45,10 @@ public sealed class FileOperationCollisionDialog : Dialog {
     }
 
     public static void Register() { }
-  }
 
-  static FileOperationCollisionDialog() { _loc.Register(); }
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
+  }
 
   private readonly FolderM _destFolder;
 
@@ -61,21 +61,21 @@ public sealed class FileOperationCollisionDialog : Dialog {
   public FileCollisionInfo SrcFile { get; }
   public FileCollisionInfo DstFile { get => _dstFile; set { _dstFile = value; OnPropertyChanged(); } }
 
-  public string TxtDimensions { get; } = L.Get(_loc.TxtDimensions);
-  public string TxtFileSize { get; } = L.Get(_loc.TxtFileSize);
-  public string TxtFileName { get; } = L.Get(_loc.TxtFileName);
-  public string TxtModified { get; } = L.Get(_loc.TxtModified);
+  public string TxtDimensions { get; } = _loc.Get(_loc.TxtDimensions);
+  public string TxtFileSize { get; } = _loc.Get(_loc.TxtFileSize);
+  public string TxtFileName { get; } = _loc.Get(_loc.TxtFileName);
+  public string TxtModified { get; } = _loc.Get(_loc.TxtModified);
 
-  public FileOperationCollisionDialog(FolderM srcFolder, FolderM dstFolder, RealMediaItemM? srcMi, RealMediaItemM? dstMi, string fileName) : base(L.Get(_loc.Title), Res.IconImageMultiple) {
+  public FileOperationCollisionDialog(FolderM srcFolder, FolderM dstFolder, RealMediaItemM? srcMi, RealMediaItemM? dstMi, string fileName) : base(_loc.Get(_loc.Title), Res.IconImageMultiple) {
     _destFolder = dstFolder;
     SrcFile = new(srcMi, IOExtensions.PathCombine(srcFolder.FullPath, fileName));
     _dstFile = new(dstMi, IOExtensions.PathCombine(dstFolder.FullPath, fileName));
     _fileName = fileName;
 
     Buttons = [
-      new(new AsyncRelayCommand(_rename, null, L.Get(_loc.BtnRename))),
-      new(new RelayCommand(() => Result = (int)CollisionResult.Replace, null, L.Get(_loc.BtnReplace))),
-      new(new RelayCommand(() => Result = (int)CollisionResult.Skip, null, L.Get(_loc.BtnSkip)))
+      new(new AsyncRelayCommand(_rename, null, _loc.Get(_loc.BtnRename))),
+      new(new RelayCommand(() => Result = (int)CollisionResult.Replace, null, _loc.Get(_loc.BtnReplace))),
+      new(new RelayCommand(() => Result = (int)CollisionResult.Skip, null, _loc.Get(_loc.BtnSkip)))
     ]; 
   }
 
@@ -115,12 +115,12 @@ public sealed class FileOperationCollisionDialog : Dialog {
     Error = string.Empty;
 
     if (string.IsNullOrEmpty(FileName)) {
-      Error = L.Get(_loc.ErrEmptyFileName);
+      Error = _loc.Get(_loc.ErrEmptyFileName);
       return;
     }
 
     if (Path.GetInvalidFileNameChars().Any(FileName.Contains)) {
-      Error = L.Get(MediaItemVM._loc.RenameErrInvalidCharacters);
+      Error = _loc.Get(MediaItemVM._loc.RenameErrInvalidCharacters);
       return;
     }
 

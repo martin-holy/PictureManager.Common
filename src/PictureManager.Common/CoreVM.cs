@@ -21,7 +21,6 @@ using PictureManager.Common.Features.Rating;
 using PictureManager.Common.Features.Segment;
 using PictureManager.Common.Features.Viewer;
 using PictureManager.Common.Layout;
-using PictureManager.Common.Localization;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -124,9 +123,43 @@ public sealed class CoreVM : ObservableObject {
     }
 
     public static void Register() { }
+
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
+
+    public static string Format(string key, params object?[] args) =>
+      LocalizationManager.Format(_assembly, key, args);
+
+    public static string FormatPlural(string key, int count, params object?[] args) =>
+    LocalizationManager.FormatPlural(_assembly, key, count, args);
   }
 
-  static CoreVM() { _loc.Register(); }
+  private void _localize() {
+    _initToggleDialog();
+  }
+
+  private static void _localizeStatic() {
+    ExportSegmentsCommand.Text = _loc.Get(_loc.SegmentsExport);
+    ExportSegmentsToCommand.Text = _loc.Get(_loc.SegmentsExport);
+    OpenAboutCommand.Text = _loc.Get(_loc.About);
+    OpenLogCommand.Text = _loc.Get(_loc.LogOpen);
+    OpenSettingsCommand.Text = _loc.Get(_loc.SettingsOpen);
+    ExportTranslationsCommand.Text = _loc.Get(_loc.ExportTranslations);
+    OpenSegmentsViewsCommand.Text = _loc.Get(_loc.SegmentsOpen);
+    SaveDbCommand.Text = _loc.Get(_loc.DbSave);
+    CompressImagesCommand.Text = _loc.Get(_loc.ImagesCompress);
+    GetGeoNamesFromWebCommand.Text = _loc.Get(_loc.GeoNameGetFromWeb);
+    ImagesToVideoCommand.Text = _loc.Get(_loc.ImagesToVideo);
+    ReadGeoLocationFromFilesCommand.Text = _loc.Get(_loc.ReadGeoLocationFromFiles);
+    ReloadMetadataCommand.Text = _loc.Get(_loc.ReloadMetadata);
+
+    ResizeImagesInFolderCommand.Text = _loc.Get(_loc.ImagesResizeInFolder);
+    ResizeImagesToFolderCommand.Text = _loc.Get(_loc.ImagesResizeToFolder);
+    ResizeSelectedImagesCommand.Text = _loc.Get(_loc.ImagesResizeSelected);
+
+    RotateMediaItemsCommand.Text = _loc.Get(_loc.MediaItemsRotate);
+    SaveMetadataToFilesCommand.Text = _loc.Get(_loc.SaveMetadataToFiles);
+  }
 
   private readonly CoreS _coreS;
   private readonly CoreR _coreR;
@@ -174,6 +207,10 @@ public sealed class CoreVM : ObservableObject {
   public static AsyncRelayCommand<FolderM> RotateMediaItemsCommand { get; private set; } = null!;
   public static AsyncRelayCommand<FolderM> SaveMetadataToFilesCommand { get; private set; } = null!;
 
+  static CoreVM() {
+    LocalizationManager.LanguageChanged += _localizeStatic;
+  }
+
   internal CoreVM(CoreS coreS, CoreR coreR, ICoreP coreP) {
     _coreS = coreS;
     _coreR = coreR;
@@ -198,28 +235,29 @@ public sealed class CoreVM : ObservableObject {
     _initToggleDialog();
 
     AppClosingCommand = new(_onAppClosing);
-    ExportSegmentsCommand = new(_exportSegments, () => _coreS.Segment.Selected.Items.Any(x => x.MediaItem is ImageM), Res.IconSegment, L.Get(_loc.SegmentsExport));
-    ExportSegmentsToCommand = new((x, _) => _exportSegmentsTo(x), () => _coreS.Segment.Selected.Items.Any(x => x.MediaItem is ImageM), Res.IconSegment, L.Get(_loc.SegmentsExport));
-    OpenAboutCommand = new(() => _ = Dialog.ShowAsync(new AboutDialog()), null, L.Get(_loc.About));
-    OpenLogCommand = new(_openLog, MH.UI.Res.IconSort, L.Get(_loc.LogOpen));
-    OpenSettingsCommand = new(_openSettings, Res.IconSettings, L.Get(_loc.SettingsOpen));
-    ExportTranslationsCommand = new(() => _exportTranslations(), text: L.Get(_loc.ExportTranslations));
-    OpenSegmentsViewsCommand = new(_ => OpenSegmentsViews(null, string.Empty), Res.IconSegment, L.Get(_loc.SegmentsOpen));
-    SaveDbCommand = new(() => _coreR.DB.SaveAll(), () => _coreR.DB.Changes > 0, Res.IconDatabase, L.Get(_loc.DbSave));
-    CompressImagesCommand = new(x => _compressImages(GetActive<ImageM>(x)), AnyActive<ImageM>, null, L.Get(_loc.ImagesCompress));
-    GetGeoNamesFromWebCommand = new((x, _) => _getGeoNamesFromWeb(GetActive<ImageM>(x)), AnyActive<ImageM>, Res.IconLocationCheckin, L.Get(_loc.GeoNameGetFromWeb));
-    ImagesToVideoCommand = new(x => _imagesToVideo(GetActive<ImageM>(x)), AnyActive<ImageM>, null, L.Get(_loc.ImagesToVideo));
-    ReadGeoLocationFromFilesCommand = new((f, _) => _readGeoLocationFromFiles(GetActive<ImageM>(f)), AnyActive<ImageM>, Res.IconLocationCheckin, L.Get(_loc.ReadGeoLocationFromFiles));
-    ReloadMetadataCommand = new((x, _) => MediaItem.ReloadMetadata(GetActive<RealMediaItemM>(x)), AnyActive<RealMediaItemM>, null, L.Get(_loc.ReloadMetadata));
+    ExportSegmentsCommand = new(_exportSegments, () => _coreS.Segment.Selected.Items.Any(x => x.MediaItem is ImageM), Res.IconSegment, _loc.Get(_loc.SegmentsExport));
+    ExportSegmentsToCommand = new((x, _) => _exportSegmentsTo(x), () => _coreS.Segment.Selected.Items.Any(x => x.MediaItem is ImageM), Res.IconSegment, _loc.Get(_loc.SegmentsExport));
+    OpenAboutCommand = new(() => _ = Dialog.ShowAsync(new AboutDialog()), null, _loc.Get(_loc.About));
+    OpenLogCommand = new(_openLog, MH.UI.Res.IconSort, _loc.Get(_loc.LogOpen));
+    OpenSettingsCommand = new(_openSettings, Res.IconSettings, _loc.Get(_loc.SettingsOpen));
+    ExportTranslationsCommand = new(() => _exportTranslations(), text: _loc.Get(_loc.ExportTranslations));
+    OpenSegmentsViewsCommand = new(_ => OpenSegmentsViews(null, string.Empty), Res.IconSegment, _loc.Get(_loc.SegmentsOpen));
+    SaveDbCommand = new(() => _coreR.DB.SaveAll(), () => _coreR.DB.Changes > 0, Res.IconDatabase, _loc.Get(_loc.DbSave));
+    CompressImagesCommand = new(x => _compressImages(GetActive<ImageM>(x)), AnyActive<ImageM>, null, _loc.Get(_loc.ImagesCompress));
+    GetGeoNamesFromWebCommand = new((x, _) => _getGeoNamesFromWeb(GetActive<ImageM>(x)), AnyActive<ImageM>, Res.IconLocationCheckin, _loc.Get(_loc.GeoNameGetFromWeb));
+    ImagesToVideoCommand = new(x => _imagesToVideo(GetActive<ImageM>(x)), AnyActive<ImageM>, null, _loc.Get(_loc.ImagesToVideo));
+    ReadGeoLocationFromFilesCommand = new((f, _) => _readGeoLocationFromFiles(GetActive<ImageM>(f)), AnyActive<ImageM>, Res.IconLocationCheckin, _loc.Get(_loc.ReadGeoLocationFromFiles));
+    ReloadMetadataCommand = new((x, _) => MediaItem.ReloadMetadata(GetActive<RealMediaItemM>(x)), AnyActive<RealMediaItemM>, null, _loc.Get(_loc.ReloadMetadata));
     
-    ResizeImagesInFolderCommand = new(x => _resizeImages(GetActive<ImageM>(x)), null, L.Get(_loc.ImagesResizeInFolder));
-    ResizeImagesToFolderCommand = new(x => _resizeImages(GetActive<ImageM>(null), x!.FullPath), x => AnyActive<ImageM>(null), null, L.Get(_loc.ImagesResizeToFolder));
-    ResizeSelectedImagesCommand = new(() => _resizeImages(GetActive<ImageM>(null)), () => AnyActive<ImageM>(null), null, L.Get(_loc.ImagesResizeSelected));
+    ResizeImagesInFolderCommand = new(x => _resizeImages(GetActive<ImageM>(x)), null, _loc.Get(_loc.ImagesResizeInFolder));
+    ResizeImagesToFolderCommand = new(x => _resizeImages(GetActive<ImageM>(null), x!.FullPath), x => AnyActive<ImageM>(null), null, _loc.Get(_loc.ImagesResizeToFolder));
+    ResizeSelectedImagesCommand = new(() => _resizeImages(GetActive<ImageM>(null)), () => AnyActive<ImageM>(null), null, _loc.Get(_loc.ImagesResizeSelected));
 
-    RotateMediaItemsCommand = new((x, _) => _rotateMediaItems(GetActive<RealMediaItemM>(x)), AnyActive<RealMediaItemM>, Res.IconRotate, L.Get(_loc.MediaItemsRotate));
-    SaveMetadataToFilesCommand = new((x, _) => _saveMetadataToFiles(GetActive<RealMediaItemM>(x)), AnyActive<RealMediaItemM>, MH.UI.Res.IconSave, L.Get(_loc.SaveMetadataToFiles));
+    RotateMediaItemsCommand = new((x, _) => _rotateMediaItems(GetActive<RealMediaItemM>(x)), AnyActive<RealMediaItemM>, Res.IconRotate, _loc.Get(_loc.MediaItemsRotate));
+    SaveMetadataToFilesCommand = new((x, _) => _saveMetadataToFiles(GetActive<RealMediaItemM>(x)), AnyActive<RealMediaItemM>, MH.UI.Res.IconSave, _loc.Get(_loc.SaveMetadataToFiles));
 
     MainWindow.MainMenu.Build(this);
+    LocalizationManager.LanguageChanged += _localize;
   }
 
   public bool AnyActive<T>(FolderM? folder = null) where T : MediaItemM =>
@@ -446,8 +484,8 @@ public sealed class CoreVM : ObservableObject {
 
     if (_coreR.DB.Changes > 0 &&
         await Dialog.ShowAsync(new MessageDialog(
-          L.Get(_loc.DbChangesTitle),
-          L.Get(_loc.DbChangesMessage),
+          _loc.Get(_loc.DbChangesTitle),
+          _loc.Get(_loc.DbChangesMessage),
           Res.IconDatabase,
           true)) == 1)
       _coreR.DB.SaveAll();
@@ -461,8 +499,8 @@ public sealed class CoreVM : ObservableObject {
   private async Task _exportSegmentsTo(FolderM? folder) {
     if (folder == null ||
       await Dialog.ShowAsync(new MessageDialog(
-        L.Get(_loc.SegmentsExportToFolderTitle),
-        L.Format(_loc.SegmentsExportToFolderMessage, folder.Name),
+        _loc.Get(_loc.SegmentsExportToFolderTitle),
+        _loc.Format(_loc.SegmentsExportToFolderMessage, folder.Name),
         MH.UI.Res.IconQuestion,
         true)) != 1)
       return;
@@ -476,11 +514,11 @@ public sealed class CoreVM : ObservableObject {
     if (System.OperatingSystem.IsWindows())
       Dialog.ShowAsync(new LogDialog());
     else
-      MainTabs.Activate(MH.UI.Res.IconSort, L.Get(_loc.LogTabName), Log);
+      MainTabs.Activate(MH.UI.Res.IconSort, _loc.Get(_loc.LogTabName), Log);
   }
 
   private void _openSettings() =>
-    MainTabs.Activate(Res.IconSettings, L.Get(_loc.SettingsTabName), Core.Inst.AllSettings);
+    MainTabs.Activate(Res.IconSettings, _loc.Get(_loc.SettingsTabName), Core.Inst.AllSettings);
 
   private static void _exportTranslations(string language = "en") {
     Localization.Registration.RegisterAll();
@@ -495,7 +533,7 @@ public sealed class CoreVM : ObservableObject {
   public void OpenPeopleView() {
     People ??= new();
     People.Reload();
-    MainTabs.Activate(Res.IconPeopleMultiple, L.Get(_loc.PeopleTabName), People);
+    MainTabs.Activate(Res.IconPeopleMultiple, _loc.Get(_loc.PeopleTabName), People);
   }
 
   public async Task OpenSegmentsViews(SegmentM[]? segments, string tabTitle) {
@@ -505,7 +543,7 @@ public sealed class CoreVM : ObservableObject {
       segments = SegmentsViewsVM.GetSegments(result).ToArray();
     }
     
-    MainTabs.Activate(Res.IconSegment, L.Get(SegmentsViewsVM._loc.TabName), Segment.Views);
+    MainTabs.Activate(Res.IconSegment, _loc.Get(SegmentsViewsVM._loc.TabName), Segment.Views);
     MainWindow.IsInViewMode = false;
     Segment.Views.Load(segments, tabTitle);
   }
@@ -574,46 +612,47 @@ public sealed class CoreVM : ObservableObject {
     var ttSegment = new ToggleDialogTargetType<SegmentM>(
       Res.IconSegment,
       _ => _coreS.Segment.Selected.Items.ToArray(),
-      count => L.FormatPlural(_loc.ToggleOnSegment, count));
+      count => _loc.FormatPlural(_loc.ToggleOnSegment, count));
 
     var ttPerson = new ToggleDialogTargetType<PersonM>(
       Res.IconPeople,
       _ => _coreS.Person.Selected.Items.ToArray(),
-      count => L.FormatPlural(_loc.ToggleOnPerson, count));
+      count => _loc.FormatPlural(_loc.ToggleOnPerson, count));
 
     var ttMediaItem = new ToggleDialogTargetType<MediaItemM>(
       MH.UI.Res.IconImage,
       item => item is PersonM person
         ? GetActive<MediaItemM>().Where(mi => mi.Segments?.GetPeople().Contains(person) != true).ToArray()
         : GetActive<MediaItemM>(),
-      count => L.FormatPlural(_loc.ToggleOnMediaItem, count));
+      count => _loc.FormatPlural(_loc.ToggleOnMediaItem, count));
 
     var ttVideoItem = new ToggleDialogTargetType<MediaItemM>(
       MH.UI.Res.IconMovieClapper,
       item => item is PersonM person
         ? Video.CurrentVideoItems.Selected.Items.Where(mi => mi.Segments?.GetPeople().Contains(person) != true).Cast<MediaItemM>().ToArray()
         : Video.CurrentVideoItems.Selected.Items.Cast<MediaItemM>().ToArray(),
-      count => L.FormatPlural(_loc.ToggleOnVideoItem, count));
+      count => _loc.FormatPlural(_loc.ToggleOnVideoItem, count));
 
-    var stKeyword = new ToggleDialogSourceType<KeywordM>(Res.IconTagLabel, L.Get(_loc.ToggleKeywordTitle), L.Get(_loc.ToggleKeywordMessage));
+    var stKeyword = new ToggleDialogSourceType<KeywordM>(Res.IconTagLabel, _loc.Get(_loc.ToggleKeywordTitle), _loc.Get(_loc.ToggleKeywordMessage));
     stKeyword.Options.Add(new ToggleDialogOption<KeywordM, MediaItemM>(ttMediaItem, _coreR.MediaItem.ToggleKeyword));
     stKeyword.Options.Add(new ToggleDialogOption<KeywordM, MediaItemM>(ttVideoItem, _coreR.MediaItem.ToggleKeyword));
     stKeyword.Options.Add(new ToggleDialogOption<KeywordM, PersonM>(ttPerson, _coreR.Person.ToggleKeyword));
     stKeyword.Options.Add(new ToggleDialogOption<KeywordM, SegmentM>(ttSegment, _coreR.Segment.ToggleKeyword));
 
-    var stPerson = new ToggleDialogSourceType<PersonM>(Res.IconPeople, L.Get(_loc.TogglePersonTitle), L.Get(_loc.TogglePersonMessage));
+    var stPerson = new ToggleDialogSourceType<PersonM>(Res.IconPeople, _loc.Get(_loc.TogglePersonTitle), _loc.Get(_loc.TogglePersonMessage));
     stPerson.Options.Add(new ToggleDialogOption<PersonM, MediaItemM>(ttMediaItem, _coreR.MediaItem.TogglePerson));
     stPerson.Options.Add(new ToggleDialogOption<PersonM, MediaItemM>(ttVideoItem, _coreR.MediaItem.TogglePerson));
     stPerson.Options.Add(new ToggleDialogOption<PersonM, SegmentM>(ttSegment, _coreS.Segment.SetSelectedAsPerson));
 
-    var stGeoName = new ToggleDialogSourceType<GeoNameM>(Res.IconLocationCheckin, L.Get(_loc.ToggleGeoNameTitle), L.Get(_loc.ToggleGeoNameMessage));
+    var stGeoName = new ToggleDialogSourceType<GeoNameM>(Res.IconLocationCheckin, _loc.Get(_loc.ToggleGeoNameTitle), _loc.Get(_loc.ToggleGeoNameMessage));
     stGeoName.Options.Add(new ToggleDialogOption<GeoNameM, MediaItemM>(ttMediaItem, _coreR.MediaItem.SetGeoName));
     stGeoName.Options.Add(new ToggleDialogOption<GeoNameM, MediaItemM>(ttVideoItem, _coreR.MediaItem.SetGeoName));
 
-    var stRating = new ToggleDialogSourceType<RatingTreeM>(Res.IconStar, L.Get(_loc.ToggleRatingTitle), L.Get(_loc.ToggleRatingMessage));
+    var stRating = new ToggleDialogSourceType<RatingTreeM>(Res.IconStar, _loc.Get(_loc.ToggleRatingTitle), _loc.Get(_loc.ToggleRatingMessage));
     stRating.Options.Add(new ToggleDialogOption<RatingTreeM, MediaItemM>(ttMediaItem, (items, item) => _coreR.MediaItem.SetRating(items, item.Rating)));
     stRating.Options.Add(new ToggleDialogOption<RatingTreeM, MediaItemM>(ttVideoItem, (items, item) => _coreR.MediaItem.SetRating(items, item.Rating)));
-    
+
+    ToggleDialog.SourceTypes.Clear();
     ToggleDialog.SourceTypes.Add(stKeyword);
     ToggleDialog.SourceTypes.Add(stPerson);
     ToggleDialog.SourceTypes.Add(stGeoName);

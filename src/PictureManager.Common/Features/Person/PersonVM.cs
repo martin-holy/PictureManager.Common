@@ -4,7 +4,6 @@ using MH.Utils.Localization;
 using PictureManager.Common.Features.CategoryGroup;
 using PictureManager.Common.Features.Keyword;
 using PictureManager.Common.Features.Segment;
-using PictureManager.Common.Localization;
 using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
@@ -27,9 +26,15 @@ public sealed class PersonVM {
     }
 
     public static void Register() { }
+
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
   }
 
-  static PersonVM() { _loc.Register(); }
+  private static void _localizeStatic() {
+    LoadByCategoryGroupCommand.Text = _loc.Get(_loc.LoadByGroup);
+    LoadByKeywordCommand.Text = _loc.Get(_loc.LoadByKeyword);
+  }
 
   private readonly CoreVM _coreVM;
   private readonly PersonR _r;
@@ -41,11 +46,15 @@ public sealed class PersonVM {
   public static AsyncRelayCommand<CategoryGroupM> LoadByCategoryGroupCommand { get; set; } = null!;
   public static AsyncRelayCommand<KeywordM> LoadByKeywordCommand { get; set; } = null!;
 
+  static PersonVM() {
+    LocalizationManager.LanguageChanged += _localizeStatic;
+  }
+
   public PersonVM(CoreVM coreVM, PersonR r) {
     _coreVM = coreVM;
     _r = r;
-    LoadByCategoryGroupCommand = new((x, _) => _loadBy(x!), x => x != null, Res.IconPeopleMultiple, L.Get(_loc.LoadByGroup));
-    LoadByKeywordCommand = new((x, _) => _loadBy(x!), x => x != null, Res.IconPeopleMultiple, L.Get(_loc.LoadByKeyword));
+    LoadByCategoryGroupCommand = new((x, _) => _loadBy(x!), x => x != null, Res.IconPeopleMultiple, _loc.Get(_loc.LoadByGroup));
+    LoadByKeywordCommand = new((x, _) => _loadBy(x!), x => x != null, Res.IconPeopleMultiple, _loc.Get(_loc.LoadByKeyword));
   }
 
   private Task _loadBy(CategoryGroupM cg) =>

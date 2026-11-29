@@ -8,7 +8,6 @@ using PictureManager.Common.Features.Folder;
 using PictureManager.Common.Features.MediaItem;
 using PictureManager.Common.Features.MediaItem.Video;
 using PictureManager.Common.Features.Segment;
-using PictureManager.Common.Localization;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -38,9 +37,10 @@ public sealed class CopyMoveU(FileOperationMode mode, CoreR coreR) {
     }
 
     public static void Register() { }
-  }
 
-  static CopyMoveU() { _loc.Register(); }
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
+  }
 
   private readonly FileOperationDialog _dlg = new(_modeToString(mode));
   private readonly Dictionary<MediaItemM, string> _renamed = new();
@@ -52,9 +52,9 @@ public sealed class CopyMoveU(FileOperationMode mode, CoreR coreR) {
 
   private static string _modeToString(FileOperationMode mode) =>
     mode switch {
-      FileOperationMode.Copy => L.Get(_loc.TitleCopy),
-      FileOperationMode.Move => L.Get(_loc.TitleMove),
-      FileOperationMode.Delete => L.Get(_loc.TitleDelete),
+      FileOperationMode.Copy => _loc.Get(_loc.TitleCopy),
+      FileOperationMode.Move => _loc.Get(_loc.TitleMove),
+      FileOperationMode.Delete => _loc.Get(_loc.TitleDelete),
       _ => throw new ArgumentOutOfRangeException(nameof(mode))
     };
 
@@ -156,7 +156,7 @@ public sealed class CopyMoveU(FileOperationMode mode, CoreR coreR) {
         CopyMoveFileOnDrive(srcFilePath, targetFilePath);
       }
       catch (Exception ex) {
-        Log.Error(ex, mi?.FilePath ?? L.Get(_loc.ErrMediaItemIsNull));
+        Log.Error(ex, mi?.FilePath ?? _loc.Get(_loc.ErrMediaItemIsNull));
         if (mi != null) Skipped.Add(mi);
         continue;
       }

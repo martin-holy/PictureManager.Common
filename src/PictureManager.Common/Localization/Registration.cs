@@ -13,7 +13,11 @@ public static class Registration {
     Features.Common.FileOperationDialog._loc.Register();
     Features.Common.GroupByItems._loc.Register();
     Features.Common.LogDialog._loc.Register();
-    Features.Common.Settings._loc.Register();
+    Features.Common.CommonSettings._loc.Register();
+    Features.Common.GeoNameSettings._loc.Register();
+    Features.Common.MediaItemSettings._loc.Register();
+    Features.Common.SegmentSettings._loc.Register();
+    Features.Common.MediaViewerSettings._loc.Register();
     Features.Common.TreeViewSearchVM._loc.Register();
     Features.FavoriteFolder.FavoriteFolderTreeCategory._loc.Register();
     Features.Folder.FolderBrowserDialog._loc.Register();

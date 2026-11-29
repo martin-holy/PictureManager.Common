@@ -4,7 +4,6 @@ using MH.Utils.Imaging.Jpeg;
 using MH.Utils.Localization;
 using PictureManager.Common.Features.MediaItem;
 using PictureManager.Common.Features.MediaItem.Image;
-using PictureManager.Common.Localization;
 using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
@@ -25,12 +24,13 @@ public sealed class ReadGeoLocationFromFilesDialog : ProgressDialog<ImageM> {
     }
 
     public static void Register() { }
+
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
   }
 
-  static ReadGeoLocationFromFilesDialog() { _loc.Register(); }
-
   public ReadGeoLocationFromFilesDialog(ImageM[] items) :
-    base(L.Get(_loc.Title), Res.IconLocationCheckin, items) {
+    base(_loc.Get(_loc.Title), Res.IconLocationCheckin, items) {
     RunSync = true;
     _autoStart = true;
   }

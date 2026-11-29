@@ -3,7 +3,6 @@ using MH.Utils.DB.Repositories;
 using MH.Utils.Extensions;
 using MH.Utils.Localization;
 using MH.Utils.Tree;
-using PictureManager.Common.Localization;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -30,9 +29,10 @@ public sealed class FolderR : TreeRepository<FolderM> {
     }
 
     public static void Register() { }
-  }
 
-  static FolderR() { _loc.Register(); }
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
+  }
 
   public static FolderM Dummy { get; } = new(0, string.Empty, null);
   public FolderTreeView Tree { get; }
@@ -70,15 +70,15 @@ public sealed class FolderR : TreeRepository<FolderM> {
   }
 
   public override string? ValidateNewItemName(ITreeItem parent, string? name) {
-    if (string.IsNullOrEmpty(name)) return L.Get(_loc.ErrEmptyName);
+    if (string.IsNullOrEmpty(name)) return _loc.Get(_loc.ErrEmptyName);
 
     // check if folder already exists
     if (Directory.Exists(IOExtensions.PathCombine(((FolderM)parent).FullPath, name)))
-      return L.Get(_loc.ErrFolderExists);
+      return _loc.Get(_loc.ErrFolderExists);
 
     // check if is correct folder name
     if (Path.GetInvalidPathChars().Any(name.Contains))
-      return L.Get(_loc.ErrInvalidCharacters);
+      return _loc.Get(_loc.ErrInvalidCharacters);
 
     return null;
   }

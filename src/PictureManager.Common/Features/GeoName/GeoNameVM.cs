@@ -2,7 +2,6 @@
 using MH.UI.Dialogs;
 using MH.Utils.BaseClasses;
 using MH.Utils.Localization;
-using PictureManager.Common.Localization;
 using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
@@ -29,9 +28,10 @@ public sealed class GeoNameVM {
     }
 
     public static void Register() { }
-  }
 
-  static GeoNameVM() { _loc.Register(); }
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
+  }
 
   private readonly GeoNameR _r;
 
@@ -39,19 +39,19 @@ public sealed class GeoNameVM {
 
   internal GeoNameVM(GeoNameR r) {
     _r = r;
-    NewGeoNameFromGpsCommand = new(_newGeoNameFromGps, Res.IconLocationCheckin, L.Get(_loc.NewFromGps));
+    NewGeoNameFromGpsCommand = new(_newGeoNameFromGps, Res.IconLocationCheckin, _loc.Get(_loc.NewFromGps));
   }
 
   private async Task _newGeoNameFromGps(CancellationToken token) {
     var inputDialog = new InputDialog(
-      L.Get(_loc.NewFromGpsTitle),
-      L.Get(_loc.NewFromGpsMessage),
+      _loc.Get(_loc.NewFromGpsTitle),
+      _loc.Get(_loc.NewFromGpsMessage),
       Res.IconLocationCheckin,
       string.Empty,
       answer => {
         var (a, b) = GeoNameR.ParseLatLng(answer);
         return a == 0 && b == 0
-          ? L.Get(_loc.ErrNewFromGpsFormat)
+          ? _loc.Get(_loc.ErrNewFromGpsFormat)
           : string.Empty;
       });
 

@@ -3,7 +3,6 @@ using MH.UI.Tree;
 using MH.Utils.BaseClasses;
 using MH.Utils.Localization;
 using PictureManager.Common.Features.Folder;
-using PictureManager.Common.Localization;
 using System.Reflection;
 
 namespace PictureManager.Common.Features.FolderKeyword;
@@ -24,14 +23,28 @@ public sealed class FolderKeywordTreeCategory : TreeCategory<FolderM> {
     }
 
     public static void Register() { }
+
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
   }
 
-  static FolderKeywordTreeCategory() { _loc.Register(); }
+  private void _localize() {
+    Name = _loc.Get(_loc.Title);
+  }
+
+  private static void _localizeStatic() {
+    SetAsFolderKeywordCommand.Text = _loc.Get(_loc.Add);
+  }
 
   public static RelayCommand<FolderM> SetAsFolderKeywordCommand { get; set; } = null!;
 
+  static FolderKeywordTreeCategory() {
+    LocalizationManager.LanguageChanged += _localizeStatic;
+  }
+
   public FolderKeywordTreeCategory(FolderKeywordR r, TreeView treeView) :
-    base(treeView, Res.IconFolderPuzzle, L.Get(_loc.Title), (int)Category.FolderKeywords, r) {
-    SetAsFolderKeywordCommand = new(x => r.SetAsFolderKeyword(x!), x => x != null, null, L.Get(_loc.Add));
+    base(treeView, Res.IconFolderPuzzle, _loc.Get(_loc.Title), (int)Category.FolderKeywords, r) {
+    SetAsFolderKeywordCommand = new(x => r.SetAsFolderKeyword(x!), x => x != null, null, _loc.Get(_loc.Add));
+    LocalizationManager.LanguageChanged += _localize;
   }
 }

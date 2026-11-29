@@ -10,7 +10,6 @@ using PictureManager.Common.Features.MediaItem.Image;
 using PictureManager.Common.Features.MediaItem.Video;
 using PictureManager.Common.Features.Person;
 using PictureManager.Common.Features.Viewer;
-using PictureManager.Common.Localization;
 using PictureManager.Common.Utils;
 using System;
 using System.Collections.Generic;
@@ -45,9 +44,10 @@ public sealed class MediaItemS(MediaItemR r, ImageR imageR, VideoR videoR) : Obs
     }
 
     public static void Register() { }
-  }
 
-  static MediaItemS() { _loc.Register(); }
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
+  }
 
   public static readonly XNamespace NsPM = "https://github.com/martin-holy/PictureManager/";
 
@@ -149,7 +149,7 @@ public sealed class MediaItemS(MediaItemR r, ImageR imageR, VideoR videoR) : Obs
       }*/
     }
     catch (Exception ex) {
-      Log.Error(ex, $"{L.Get(_loc.ErrMetadataReading)} ({filePath})");
+      Log.Error(ex, $"{_loc.Get(_loc.ErrMetadataReading)} ({filePath})");
     }
 
     mim.Success = true;
@@ -176,7 +176,7 @@ public sealed class MediaItemS(MediaItemR r, ImageR imageR, VideoR videoR) : Obs
       }
     }
     catch (Exception ex) {
-      Log.Error(ex, $"{L.Get(_loc.ErrMetadataReading)} ({mim.MediaItem.FilePath})");
+      Log.Error(ex, $"{_loc.Get(_loc.ErrMetadataReading)} ({mim.MediaItem.FilePath})");
     }
 
     mim.Success = true;
@@ -308,7 +308,7 @@ public sealed class MediaItemS(MediaItemR r, ImageR imageR, VideoR videoR) : Obs
       }
     }
     catch (Exception ex) {
-      Log.Error(ex, L.Get(_loc.ErrUpdateCreationTime));
+      Log.Error(ex, _loc.Get(_loc.ErrUpdateCreationTime));
     }
   }
 

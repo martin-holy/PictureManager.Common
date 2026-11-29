@@ -1,7 +1,6 @@
 ﻿using MH.UI.Controls;
 using MH.Utils;
 using MH.Utils.Localization;
-using PictureManager.Common.Localization;
 using System;
 using System.Reflection;
 using System.Threading;
@@ -27,9 +26,10 @@ public sealed class FileOperationDialog : Dialog {
     }
 
     public static void Register() { }
-  }
 
-  static FileOperationDialog() { _loc.Register(); }
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
+  }
 
   private int _progressValue;
   private bool _isIndeterminate;
@@ -47,9 +47,9 @@ public sealed class FileOperationDialog : Dialog {
   public Task? WorkTask { get; set; }
   public IProgress<object[]> Progress { get; set; }
 
-  public string TxtFrom { get; } = L.Get(_loc.TxtFrom);
-  public string TxtTo { get; } = L.Get(_loc.TxtTo);
-  public string TxtFile { get; } = L.Get(_loc.TxtFile);
+  public string TxtFrom { get; } = _loc.Get(_loc.TxtFrom);
+  public string TxtTo { get; } = _loc.Get(_loc.TxtTo);
+  public string TxtFile { get; } = _loc.Get(_loc.TxtFile);
 
   public FileOperationDialog(string title) : base(title, Res.IconImageMultiple) {
     _progressValue = 0;

@@ -2,7 +2,6 @@
 using MH.Utils.BaseClasses;
 using MH.Utils.Imaging;
 using MH.Utils.Localization;
-using PictureManager.Common.Localization;
 using System.Reflection;
 using System.Threading.Tasks;
 
@@ -22,9 +21,10 @@ public sealed class RotationDialog : Dialog {
     }
 
     public static void Register() { }
-  }
 
-  static RotationDialog() { _loc.Register(); }
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
+  }
 
   private static RotationDialog? _inst;
 
@@ -32,7 +32,7 @@ public sealed class RotationDialog : Dialog {
   public RelayCommand Rotate180Command { get; }
   public RelayCommand Rotate270Command { get; }
 
-  public RotationDialog() : base(L.Get(_loc.Title), Res.IconImageMultiple) {
+  public RotationDialog() : base(_loc.Get(_loc.Title), Res.IconImageMultiple) {
     Rotate90Command = new(() => Result = (int)Orientation.Rotate90, Res.IconRotateLeft);
     Rotate180Command = new(() => Result = (int)Orientation.Rotate180, Res.IconRotateClockwise);
     Rotate270Command = new(() => Result = (int)Orientation.Rotate270, Res.IconRotateRight);

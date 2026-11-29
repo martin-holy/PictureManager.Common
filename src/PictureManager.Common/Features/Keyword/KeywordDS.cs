@@ -3,7 +3,6 @@ using MH.Utils.DB.DataSources;
 using MH.Utils.Localization;
 using MH.Utils.Tree;
 using PictureManager.Common.Features.CategoryGroup;
-using PictureManager.Common.Localization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -30,9 +29,10 @@ public sealed class KeywordDS(CoreR coreR, KeywordR repository)
     }
 
     public static void Register() { }
-  }
 
-  static KeywordDS() { _loc.Register(); }
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
+  }
 
   private readonly CoreR _coreR = coreR;
   private const string _notFoundRecordNamePrefix = "Not found ";
@@ -82,7 +82,7 @@ public sealed class KeywordDS(CoreR coreR, KeywordR repository)
 
     // TODO this might belong to the KeywordR
     // group for keywords automatically added from MediaItems metadata
-    var gName = L.Get(_loc.AutoAddedGroupName);
+    var gName = _loc.Get(_loc.AutoAddedGroupName);
     Repository.Tree.AutoAddedGroup = Repository.Tree.Items
       .OfType<CategoryGroupM>().SingleOrDefault(x => x.Name.Equals(gName))
         ?? _coreR.CategoryGroup.ItemCreate(Repository.Tree, gName);

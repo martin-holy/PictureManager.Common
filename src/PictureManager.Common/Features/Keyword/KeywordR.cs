@@ -2,7 +2,6 @@
 using MH.Utils.Localization;
 using MH.Utils.Tree;
 using PictureManager.Common.Features.CategoryGroup;
-using PictureManager.Common.Localization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -26,9 +25,13 @@ public sealed class KeywordR : TreeRepository<KeywordM> {
     }
 
     public static void Register() { }
-  }
 
-  static KeywordR() { _loc.Register(); }
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
+
+    public static string Format(string key, params object?[] args) =>
+      LocalizationManager.Format(_assembly, key, args);
+  }
 
   public KeywordTreeCategory Tree { get; }
   public KeywordDS DataSource { get; }
@@ -42,9 +45,9 @@ public sealed class KeywordR : TreeRepository<KeywordM> {
     TreeItemCreate(new(GetNextId(), name, parent));
 
   public override string? ValidateNewItemName(ITreeItem parent, string? name) {
-    if (string.IsNullOrEmpty(name)) return L.Get(_loc.ErrEmptyName);
+    if (string.IsNullOrEmpty(name)) return _loc.Get(_loc.ErrEmptyName);
     return parent.Items.OfType<KeywordM>().Any(x => x.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
-      ? L.Format(_loc.ErrItemExists, name)
+      ? _loc.Format(_loc.ErrItemExists, name)
       : null;
   }
 

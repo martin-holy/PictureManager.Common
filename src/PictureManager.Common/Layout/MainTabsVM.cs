@@ -1,6 +1,5 @@
 ﻿using MH.UI.Controls;
 using MH.Utils.Localization;
-using PictureManager.Common.Localization;
 using System.Reflection;
 
 namespace PictureManager.Common.Layout;
@@ -21,12 +20,18 @@ public sealed class MainTabsVM : TabControl {
     }
 
     public static void Register() { }
+
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
   }
 
-  static MainTabsVM() { _loc.Register(); }
+  private void _localize() {
+    NoTabsText = _loc.Get(_loc.NoTabsText);
+  }
 
   public MainTabsVM() : base(new(Dock.Left) { StartSlot = new MainTabsSlotVM(), RotationAngle = 270, JustifyTabSize = true }) {
     CanCloseTabs = true;
-    NoTabsText = L.Get(_loc.NoTabsText);
+    NoTabsText = _loc.Get(_loc.NoTabsText);
+    LocalizationManager.LanguageChanged += _localize;
   }
 }

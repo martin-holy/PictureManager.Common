@@ -4,7 +4,6 @@ using MH.UI.Tree;
 using MH.Utils;
 using MH.Utils.Localization;
 using MH.Utils.Tree;
-using PictureManager.Common.Localization;
 using PictureManager.Common.Utils;
 using System;
 using System.IO;
@@ -36,15 +35,25 @@ public sealed class FolderTreeCategory : TreeCategory<FolderM> {
     }
 
     public static void Register() { }
+
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
+
+    public static string Format(string key, params object?[] args) =>
+      LocalizationManager.Format(_assembly, key, args);
   }
 
-  static FolderTreeCategory() { _loc.Register(); }
+  private void _localize() {
+    Name = _loc.Get(_loc.Title);
+  }
 
   public FolderTreeCategory(FolderR r, TreeView treeView) :
-    base(treeView, Res.IconFolder, L.Get(_loc.Title), (int)Category.Folders, r) {
+    base(treeView, Res.IconFolder, _loc.Get(_loc.Title), (int)Category.Folders, r) {
     CanMoveItem = true;
     CanCopyItem = true;
     UseTreeDelete = true;
+
+    LocalizationManager.LanguageChanged += _localize;
   }
 
   public override bool CanDrop(object? src, ITreeItem? dest) {
@@ -87,8 +96,8 @@ public sealed class FolderTreeCategory : TreeCategory<FolderM> {
     switch (src) {
       case FolderM srcData: // Folder
         if (await Dialog.ShowAsync(new MessageDialog(
-            L.Get(copy ? _loc.DropCopyTitle : _loc.DropMoveTitle),
-            L.Format(copy ? _loc.DropCopyMessage : _loc.DropMoveMessage, srcData.Name, dest.Name),
+            _loc.Get(copy ? _loc.DropCopyTitle : _loc.DropMoveTitle),
+            _loc.Format(copy ? _loc.DropCopyMessage : _loc.DropMoveMessage, srcData.Name, dest.Name),
             MH.UI.Res.IconQuestion,
             true)) != 1)
           return;

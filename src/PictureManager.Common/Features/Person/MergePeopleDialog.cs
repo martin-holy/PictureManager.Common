@@ -2,7 +2,6 @@
 using MH.Utils.Localization;
 using PictureManager.Common.Features.Common;
 using PictureManager.Common.Features.Segment;
-using PictureManager.Common.Localization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -27,9 +26,10 @@ public sealed class MergePeopleDialog : Dialog {
     }
 
     public static void Register() { }
-  }
 
-  static MergePeopleDialog() { _loc.Register(); }
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
+  }
 
   private static MergePeopleDialog? _inst;
   private readonly SegmentS _segmentS;
@@ -42,7 +42,7 @@ public sealed class MergePeopleDialog : Dialog {
   public PersonCollectionView PeopleView { get; }
   public SegmentCollectionView SegmentsView { get; }
 
-  public MergePeopleDialog(SegmentS segmentS) : base(L.Get(_loc.Title), Res.IconPeople) {
+  public MergePeopleDialog(SegmentS segmentS) : base(_loc.Get(_loc.Title), Res.IconPeople) {
     _segmentS = segmentS;
     PeopleView = new() { CanOpen = false, IsMultiSelect = false };
     SegmentsView = new() { CanSelect = false, CanOpen = false };
@@ -85,7 +85,7 @@ public sealed class MergePeopleDialog : Dialog {
     _segmentsToUpdate = _getSegmentsToUpdate(Person, _people);
     var groupByItems = GroupByItems.GetPeople(_segmentsToUpdate).ToArray();
 
-    SegmentsView.Name = L.Get(_loc.SegmentsTitle);
+    SegmentsView.Name = _loc.Get(_loc.SegmentsTitle);
     SegmentsView.Reload([.. _segmentsToUpdate], GroupMode.GroupBy, groupByItems, true, true);
   }
 

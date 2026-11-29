@@ -1,8 +1,7 @@
 ﻿using MH.Utils.BaseClasses;
 using MH.Utils.Localization;
-using PictureManager.Common.Localization;
-
 using System.Reflection;
+
 namespace PictureManager.Common.Features.Segment;
 
 public sealed class SegmentToolBarVM : ObservableObject {
@@ -19,14 +18,20 @@ public sealed class SegmentToolBarVM : ObservableObject {
     }
 
     public static void Register() { }
+
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
   }
 
-  static SegmentToolBarVM() { _loc.Register(); }
+  private void _localize() {
+    OnPropertyChanged(nameof(TxtShowSegments));
+  }
 
   public SegmentVM SegmentVM { get; }
-  public string TxtShowSegments { get; } = L.Get(_loc.TxtShowSegments);
+  public string TxtShowSegments => _loc.Get(_loc.TxtShowSegments);
 
   public SegmentToolBarVM(SegmentVM segmentVM) {
     SegmentVM = segmentVM;
+    LocalizationManager.LanguageChanged += _localize;
   }
 }

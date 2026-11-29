@@ -8,7 +8,6 @@ using PictureManager.Common.Features.MediaItem;
 using PictureManager.Common.Features.Segment;
 using PictureManager.Common.Features.Viewer;
 using PictureManager.Common.Features.WhatIsNew;
-using PictureManager.Common.Localization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -39,22 +38,35 @@ public class MainMenuVM : TreeView {
     }
 
     public static void Register() { }
+
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
   }
 
-  static MainMenuVM() { _loc.Register(); }
+  private void _localize() {
+    RootHolder[0].Name = _loc.Get(_loc.GeoLocation);
+    RootHolder[1].Name = _loc.Get(_loc.MediaItems);
+    RootHolder[2].Name = _loc.Get(_loc.Segments);
+    RootHolder[3].Name = _loc.Get(_loc.Viewers);
+    RootHolder[3].Items[0].Name = _loc.Get(_loc.ViewersAll);
+  }
 
   public string Icon { get; } = Res.IconThreeBars;
   public Func<IEnumerable<ITreeItem>> BuildMenu => () => RootHolder;
 
+  public MainMenuVM() {
+    LocalizationManager.LanguageChanged += _localize;
+  }
+
   public void Build(CoreVM coreVM) {
     RootHolder.Clear();
 
-    var geoLocation = new MenuItem(Res.IconLocationCheckin, L.Get(_loc.GeoLocation), [
+    var geoLocation = new MenuItem(Res.IconLocationCheckin, _loc.Get(_loc.GeoLocation), [
       new MenuItem(CoreVM.GetGeoNamesFromWebCommand),
       new MenuItem(GeoNameVM.NewGeoNameFromGpsCommand),
       new MenuItem(CoreVM.ReadGeoLocationFromFilesCommand)]);
 
-    var mediaItem = new MenuItem(Res.IconImageMultiple, L.Get(_loc.MediaItems), [
+    var mediaItem = new MenuItem(Res.IconImageMultiple, _loc.Get(_loc.MediaItems), [
       new MenuItem(MediaItemsViewsVM.AddViewCommand),
       new MenuItem(MediaItemVM.CommentCommand) { InputGestureText = "Ctrl+K"},
       new MenuItem(CoreVM.CompressImagesCommand),
@@ -70,7 +82,7 @@ public class MainMenuVM : TreeView {
       new MenuItem(MediaItemsViewsVM.ViewModifiedCommand),
       new MenuItem(MediaItemVM.ViewSelectedCommand)]);
 
-    var segments = new MenuItem(Res.IconSegment, L.Get(_loc.Segments), [
+    var segments = new MenuItem(Res.IconSegment, _loc.Get(_loc.Segments), [
       new MenuItem(SegmentVM.DeleteSelectedCommand),
       new MenuItem(CoreVM.ExportSegmentsCommand),
       new MenuItem(CoreVM.OpenSegmentsViewsCommand),
@@ -82,8 +94,8 @@ public class MainMenuVM : TreeView {
       new MenuItem(SegmentsDrawerVM.RemoveSelectedCommand)
     ]);
 
-    var viewers = new MenuItem(Res.IconEye, L.Get(_loc.Viewers))
-      .AddSource(new MenuItem(ViewerVM.ChangeCurrentCommand) { Name = L.Get(_loc.ViewersAll) })
+    var viewers = new MenuItem(Res.IconEye, _loc.Get(_loc.Viewers))
+      .AddSource(new MenuItem(ViewerVM.ChangeCurrentCommand) { Name = _loc.Get(_loc.ViewersAll) })
       .AddSource(coreVM.Viewer.All, ViewerVM.ChangeCurrentCommand);
 
     RootHolder.Add(geoLocation);

@@ -1,13 +1,10 @@
 ﻿using MH.UI.Tree;
 using MH.Utils.Localization;
-using PictureManager.Common.Localization;
-
 using System.Reflection;
+
 namespace PictureManager.Common.Features.GeoName;
 
-public sealed class GeoNameTreeCategory(GeoNameR r)
-  : TreeCategory<GeoNameM>(new(), Res.IconLocationCheckin, L.Get(_loc.Title), (int)Category.GeoNames, r) {
-
+public sealed class GeoNameTreeCategory : TreeCategory<GeoNameM> {
   internal static class _loc {
     private static readonly Assembly _assembly = typeof(_loc).Assembly;
 
@@ -21,9 +18,20 @@ public sealed class GeoNameTreeCategory(GeoNameR r)
     }
 
     public static void Register() { }
+
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
   }
 
-  static GeoNameTreeCategory() { _loc.Register(); }
+  private void _localize() {
+    Name = _loc.Get(_loc.Title);
+  }
+
+  public GeoNameTreeCategory(GeoNameR r) :
+    base(new(), Res.IconLocationCheckin, _loc.Get(_loc.Title), (int)Category.GeoNames, r) {
+
+    LocalizationManager.LanguageChanged += _localize;
+  }
 
   protected override void _onItemSelected(object o) =>
     _ = Core.VM.ToggleDialog.Toggle(o as GeoNameM);

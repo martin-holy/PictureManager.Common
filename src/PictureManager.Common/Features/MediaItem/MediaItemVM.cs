@@ -8,7 +8,6 @@ using PictureManager.Common.Features.GeoName;
 using PictureManager.Common.Features.Keyword;
 using PictureManager.Common.Features.Person;
 using PictureManager.Common.Interfaces;
-using PictureManager.Common.Localization;
 using PictureManager.Common.Utils;
 using System;
 using System.IO;
@@ -89,9 +88,26 @@ public sealed class MediaItemVM : ObservableObject {
     }
 
     public static void Register() { }
+
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
+
+    public static string FormatPlural(string key, int count, params object?[] args) =>
+      LocalizationManager.FormatPlural(_assembly, key, count, args);
   }
 
-  static MediaItemVM() { _loc.Register(); }
+  private static void _localizeStatic() {
+    CommentCommand.Text = _loc.Get(_loc.Comment);
+    DeleteCommand.Text = _loc.Get(_loc.Delete);
+    LoadByGeoNameCommand.Text = _loc.Get(_loc.LoadByGeoName);
+    LoadByKeywordCommand.Text = _loc.Get(_loc.LoadByKeyword);
+    LoadByPersonCommand.Text = _loc.Get(_loc.LoadByPerson);
+    LoadByPeopleOrSegmentsCommand.Text = _loc.Get(_loc.LoadByPeopleOrSegments);
+    RenameCommand.Text = _loc.Get(_loc.Rename);
+    ViewSelectedCommand.Text = _loc.Get(_loc.ViewSelected);
+    CopySelectedToFolderCommand.Text = _loc.Get(_loc.CopyToFolder);
+    MoveSelectedToFolderCommand.Text = _loc.Get(_loc.MoveToFolder);
+  }
 
   private readonly CoreVM _coreVM;
   private readonly MediaItemS _s;
@@ -124,19 +140,23 @@ public sealed class MediaItemVM : ObservableObject {
   public static AsyncRelayCommand<FolderM> CopySelectedToFolderCommand { get; private set; } = null!;
   public static AsyncRelayCommand<FolderM> MoveSelectedToFolderCommand { get; private set; } = null!;
 
+  static MediaItemVM() {
+    LocalizationManager.LanguageChanged += _localizeStatic;
+  }
+
   public MediaItemVM(CoreVM coreVM, MediaItemS s) {
     _coreVM = coreVM;
     _s = s;
-    CommentCommand = new(_ => _comment(Current!), () => Current != null, Res.IconNotification, L.Get(_loc.Comment));
-    DeleteCommand = new(_ => Delete(_coreVM.GetActive<MediaItemM>()), () => _coreVM.AnyActive<MediaItemM>(), Res.IconTrash, L.Get(_loc.Delete));
-    LoadByGeoNameCommand = new(_loadBy, Res.IconImageMultiple, L.Get(_loc.LoadByGeoName));
-    LoadByKeywordCommand = new(_loadBy, Res.IconImageMultiple, L.Get(_loc.LoadByKeyword));
-    LoadByPersonCommand = new(_loadBy, Res.IconImageMultiple, L.Get(_loc.LoadByPerson));
-    LoadByPeopleOrSegmentsCommand = new(_loadByPeopleOrSegments, Res.IconImageMultiple, L.Get(_loc.LoadByPeopleOrSegments));
-    RenameCommand = new(_ => Rename((RealMediaItemM)Current!), () => Current is RealMediaItemM, null, L.Get(_loc.Rename));
-    ViewSelectedCommand = new(_viewSelected, _canViewSelected, Res.IconImageMultiple, L.Get(_loc.ViewSelected));
-    CopySelectedToFolderCommand = new(_copySelectedToFolder, _canCopyMoveSelectedToFolder, Res.IconCopy, L.Get(_loc.CopyToFolder));
-    MoveSelectedToFolderCommand = new(_moveSelectedToFolder, _canCopyMoveSelectedToFolder, Res.IconMove, L.Get(_loc.MoveToFolder));
+    CommentCommand = new(_ => _comment(Current!), () => Current != null, Res.IconNotification, _loc.Get(_loc.Comment));
+    DeleteCommand = new(_ => Delete(_coreVM.GetActive<MediaItemM>()), () => _coreVM.AnyActive<MediaItemM>(), Res.IconTrash, _loc.Get(_loc.Delete));
+    LoadByGeoNameCommand = new(_loadBy, Res.IconImageMultiple, _loc.Get(_loc.LoadByGeoName));
+    LoadByKeywordCommand = new(_loadBy, Res.IconImageMultiple, _loc.Get(_loc.LoadByKeyword));
+    LoadByPersonCommand = new(_loadBy, Res.IconImageMultiple, _loc.Get(_loc.LoadByPerson));
+    LoadByPeopleOrSegmentsCommand = new(_loadByPeopleOrSegments, Res.IconImageMultiple, _loc.Get(_loc.LoadByPeopleOrSegments));
+    RenameCommand = new(_ => Rename((RealMediaItemM)Current!), () => Current is RealMediaItemM, null, _loc.Get(_loc.Rename));
+    ViewSelectedCommand = new(_viewSelected, _canViewSelected, Res.IconImageMultiple, _loc.Get(_loc.ViewSelected));
+    CopySelectedToFolderCommand = new(_copySelectedToFolder, _canCopyMoveSelectedToFolder, Res.IconCopy, _loc.Get(_loc.CopyToFolder));
+    MoveSelectedToFolderCommand = new(_moveSelectedToFolder, _canCopyMoveSelectedToFolder, Res.IconMove, _loc.Get(_loc.MoveToFolder));
 
     Views.CurrentViewSelectionChangedEvent += (_, _) => _updateCommands();
   }
@@ -150,12 +170,12 @@ public sealed class MediaItemVM : ObservableObject {
 
   private async Task _comment(MediaItemM mi) {
     var commentDialog = new InputDialog(
-      L.Get(_loc.CommentTitle),
-      L.Get(_loc.CommentMessage),
+      _loc.Get(_loc.CommentTitle),
+      _loc.Get(_loc.CommentMessage),
       Res.IconNotification,
       mi.Comment,
       x => x != null && x.Length > 256
-        ? L.Get(_loc.CommentErrTooLong)
+        ? _loc.Get(_loc.CommentErrTooLong)
         : null);
 
     if (await Dialog.ShowAsync(commentDialog) == 1)
@@ -167,14 +187,14 @@ public sealed class MediaItemVM : ObservableObject {
 
   private async Task _loadByPeopleOrSegments(CancellationToken token) {
     var md = new MessageDialog(
-      L.Get(_loc.LoadByPeopleOrSegmentsDlgTitle),
-      L.Get(_loc.LoadByPeopleOrSegmentsDlgMessage),
+      _loc.Get(_loc.LoadByPeopleOrSegmentsDlgTitle),
+      _loc.Get(_loc.LoadByPeopleOrSegmentsDlgMessage),
       Res.IconImageMultiple,
       true);
 
     md.Buttons = [
-      new(md.SetResult(1, Res.IconPeople, L.Get(_loc.LoadByPeopleOrSegmentsDlgBtnPeople)), true),
-      new(md.SetResult(2, Res.IconSegment, L.Get(_loc.LoadByPeopleOrSegmentsDlgBtnSegments)))
+      new(md.SetResult(1, Res.IconPeople, _loc.Get(_loc.LoadByPeopleOrSegmentsDlgBtnPeople)), true),
+      new(md.SetResult(2, Res.IconSegment, _loc.Get(_loc.LoadByPeopleOrSegmentsDlgBtnSegments)))
     ];
 
     var result = await Dialog.ShowAsync(md);
@@ -214,8 +234,8 @@ public sealed class MediaItemVM : ObservableObject {
     var title = copy ? _loc.CopyToFolderTitle : _loc.MoveToFolderTitle;
     var message = copy ? _loc.CopyToFolderMessage : _loc.MoveToFolderMessage;
     if (await Dialog.ShowAsync(new MessageDialog(
-      L.Get(title),
-      L.FormatPlural(message, items.Length, folder.Name),
+      _loc.Get(title),
+      _loc.FormatPlural(message, items.Length, folder.Name),
       MH.UI.Res.IconQuestion,
       true)) != 1)
       return false;
@@ -226,8 +246,8 @@ public sealed class MediaItemVM : ObservableObject {
 
   public async Task<bool> Delete(MediaItemM[] items) {
     if (items.Length == 0 || await Dialog.ShowAsync(new MessageDialog(
-      L.Get(_loc.DeleteTitle),
-      L.FormatPlural(_loc.DeleteMessage, items.Length),
+      _loc.Get(_loc.DeleteTitle),
+      _loc.FormatPlural(_loc.DeleteMessage, items.Length),
       MH.UI.Res.IconQuestion,
       true)) != 1) return false;
 
@@ -241,18 +261,18 @@ public sealed class MediaItemVM : ObservableObject {
   public async Task Rename(RealMediaItemM current) {
     var ext = Path.GetExtension(current.FileName);
     var dlg = new InputDialog(
-      L.Get(_loc.RenameTitle),
-      L.Get(_loc.RenameMessage),
+      _loc.Get(_loc.RenameTitle),
+      _loc.Get(_loc.RenameMessage),
       Res.IconNotification,
       Path.GetFileNameWithoutExtension(current.FileName),
       answer => {
         var newFileName = answer + ext;
 
         if (Path.GetInvalidFileNameChars().Any(x => newFileName.IndexOf(x) != -1))
-          return L.Get(_loc.RenameErrInvalidCharacters);
+          return _loc.Get(_loc.RenameErrInvalidCharacters);
 
         if (File.Exists(IOExtensions.PathCombine(current.Folder.FullPath, newFileName)))
-          return L.Get(_loc.RenameErrFileExists);
+          return _loc.Get(_loc.RenameErrFileExists);
 
         return string.Empty;
       });

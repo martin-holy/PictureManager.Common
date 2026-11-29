@@ -2,7 +2,6 @@
 using MH.Utils.Localization;
 using MH.Utils.Tree;
 using PictureManager.Common.Features.CategoryGroup;
-using PictureManager.Common.Localization;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -25,9 +24,14 @@ public sealed class PersonTreeCategory : TreeCategory<PersonM, CategoryGroupM> {
     }
 
     public static void Register() { }
+
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
   }
 
-  static PersonTreeCategory() { _loc.Register(); }
+  private void _localize() {
+    Name = _loc.Get(_loc.Title);
+  }
 
   private CategoryGroupM? _unknownGroup;
 
@@ -36,15 +40,16 @@ public sealed class PersonTreeCategory : TreeCategory<PersonM, CategoryGroupM> {
       _unknownGroup ??=
         Items
           .OfType<CategoryGroupM>()
-          .SingleOrDefault(x => x.Name.Equals(L.Get(_loc.UnknownGroupName)))
-        ?? Core.R.CategoryGroup.ItemCreate(this, L.Get(_loc.UnknownGroupName));
+          .SingleOrDefault(x => x.Name.Equals(_loc.Get(_loc.UnknownGroupName)))
+        ?? Core.R.CategoryGroup.ItemCreate(this, _loc.Get(_loc.UnknownGroupName));
     set => _unknownGroup = value;
   }
 
   public PersonTreeCategory(PersonR r, CategoryGroupR groupR)
-    : base(new(), Res.IconPeopleMultiple, L.Get(_loc.Title), (int)Category.People, r, groupR) {
+    : base(new(), Res.IconPeopleMultiple, _loc.Get(_loc.Title), (int)Category.People, r, groupR) {
     CanMoveItem = true;
     ScrollToAfterCreate = true;
+    LocalizationManager.LanguageChanged += _localize;
   }
 
   protected override void _onItemSelected(object o) {

@@ -2,7 +2,6 @@
 using MH.Utils.Localization;
 using MH.Utils.Tree;
 using PictureManager.Common.Features.CategoryGroup;
-using PictureManager.Common.Localization;
 using System;
 using System.Linq;
 using System.Reflection;
@@ -23,17 +22,23 @@ public sealed class KeywordTreeCategory : TreeCategory<KeywordM, CategoryGroupM>
     }
 
     public static void Register() { }
+
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
   }
 
-  static KeywordTreeCategory() { _loc.Register(); }
+  private void _localize() {
+    Name = _loc.Get(_loc.Title);
+  }
 
   public CategoryGroupM AutoAddedGroup { get; set; } = null!;
 
   public KeywordTreeCategory(KeywordR r, CategoryGroupR groupR)
-    : base(new(), Res.IconTagLabel, L.Get(_loc.Title), (int)Category.Keywords, r, groupR) {
+    : base(new(), Res.IconTagLabel, _loc.Get(_loc.Title), (int)Category.Keywords, r, groupR) {
     CanMoveItem = true;
     UseTreeDelete = true;
     ScrollToAfterCreate = true;
+    LocalizationManager.LanguageChanged += _localize;
   }
 
   protected override void _onItemSelected(object o) =>

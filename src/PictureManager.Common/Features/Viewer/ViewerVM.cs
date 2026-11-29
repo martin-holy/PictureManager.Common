@@ -6,7 +6,6 @@ using MH.Utils.Tree;
 using PictureManager.Common.Features.CategoryGroup;
 using PictureManager.Common.Features.Folder;
 using PictureManager.Common.Features.Keyword;
-using PictureManager.Common.Localization;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Reflection;
@@ -51,9 +50,27 @@ public sealed class ViewerVM : ObservableObject {
     }
 
     public static void Register() { }
+
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
   }
 
-  static ViewerVM() { _loc.Register(); }
+  private void _localize() {
+    OnPropertyChanged(nameof(TxtIncludedFolders));
+    OnPropertyChanged(nameof(TxtExcludedFolders));
+    OnPropertyChanged(nameof(TxtExcludedKeywords));
+    OnPropertyChanged(nameof(TxtCategoryGroups));
+    OnPropertyChanged(nameof(TxtToolBarAll));
+  }
+
+  private static void _localizeStatic() {
+    AddIncludedFolderCommand.Text = _loc.Get(_loc.AddIncludedFolder);
+    RemoveIncludedFolderCommand.Text = _loc.Get(_loc.RemoveIncludedFolder);
+    AddExcludedFolderCommand.Text = _loc.Get(_loc.AddExcludedFolder);
+    RemoveExcludedFolderCommand.Text = _loc.Get(_loc.RemoveExcludedFolder);
+    AddExcludedKeywordCommand.Text = _loc.Get(_loc.AddExcludedKeyword);
+    RemoveExcludedKeywordCommand.Text = _loc.Get(_loc.RemoveExcludedKeyword);
+  }
 
   private readonly ViewerR _r;
   private ViewerM _selected = null!;
@@ -79,11 +96,15 @@ public sealed class ViewerVM : ObservableObject {
   public static RelayCommand<KeywordM> AddExcludedKeywordCommand { get; set; } = null!;
   public static RelayCommand<KeywordM> RemoveExcludedKeywordCommand { get; set; } = null!;
 
-  public string TxtIncludedFolders { get; } = L.Get(_loc.TxtIncludedFolders);
-  public string TxtExcludedFolders { get; } = L.Get(_loc.TxtExcludedFolders);
-  public string TxtExcludedKeywords { get; } = L.Get(_loc.TxtExcludedKeywords);
-  public string TxtCategoryGroups { get; } = L.Get(_loc.TxtCategoryGroups);
-  public string TxtToolBarAll { get; } = L.Get(_loc.TxtToolBarAll);
+  public string TxtIncludedFolders => _loc.Get(_loc.TxtIncludedFolders);
+  public string TxtExcludedFolders => _loc.Get(_loc.TxtExcludedFolders);
+  public string TxtExcludedKeywords => _loc.Get(_loc.TxtExcludedKeywords);
+  public string TxtCategoryGroups => _loc.Get(_loc.TxtCategoryGroups);
+  public string TxtToolBarAll => _loc.Get(_loc.TxtToolBarAll);
+
+  static ViewerVM() {
+    LocalizationManager.LanguageChanged += _localizeStatic;
+  }
 
   public ViewerVM(ViewerR r, ViewerS s) {
     _r = r;
@@ -97,12 +118,14 @@ public sealed class ViewerVM : ObservableObject {
 
     UpdateExcludedCategoryGroupsCommand = new(_updateExcludedCategoryGroups);
     ChangeCurrentCommand = new(s.ChangeCurrent, Res.IconEye);
-    AddIncludedFolderCommand = new(x => _r.AddFolder(Selected, x!, true), x => x != null && Selected != null, Res.IconFolder, L.Get(_loc.AddIncludedFolder));
-    RemoveIncludedFolderCommand = new(x => _r.RemoveFolder(Selected, x!, true), x => x != null && Selected != null, Res.IconFolder, L.Get(_loc.RemoveIncludedFolder));
-    AddExcludedFolderCommand = new(x => _r.AddFolder(Selected, x!, false), x => x != null && Selected != null, Res.IconFolder, L.Get(_loc.AddExcludedFolder));
-    RemoveExcludedFolderCommand = new(x => _r.RemoveFolder(Selected, x!, false), x => x != null && Selected != null, Res.IconFolder, L.Get(_loc.RemoveExcludedFolder));
-    AddExcludedKeywordCommand = new(x => _r.AddKeyword(Selected, x!), x => x != null && Selected != null, Res.IconTagLabel, L.Get(_loc.AddExcludedKeyword));
-    RemoveExcludedKeywordCommand = new(x => _r.RemoveKeyword(Selected, x!), x => x != null && Selected != null, Res.IconTagLabel, L.Get(_loc.RemoveExcludedKeyword));
+    AddIncludedFolderCommand = new(x => _r.AddFolder(Selected, x!, true), x => x != null && Selected != null, Res.IconFolder, _loc.Get(_loc.AddIncludedFolder));
+    RemoveIncludedFolderCommand = new(x => _r.RemoveFolder(Selected, x!, true), x => x != null && Selected != null, Res.IconFolder, _loc.Get(_loc.RemoveIncludedFolder));
+    AddExcludedFolderCommand = new(x => _r.AddFolder(Selected, x!, false), x => x != null && Selected != null, Res.IconFolder, _loc.Get(_loc.AddExcludedFolder));
+    RemoveExcludedFolderCommand = new(x => _r.RemoveFolder(Selected, x!, false), x => x != null && Selected != null, Res.IconFolder, _loc.Get(_loc.RemoveExcludedFolder));
+    AddExcludedKeywordCommand = new(x => _r.AddKeyword(Selected, x!), x => x != null && Selected != null, Res.IconTagLabel, _loc.Get(_loc.AddExcludedKeyword));
+    RemoveExcludedKeywordCommand = new(x => _r.RemoveKeyword(Selected, x!), x => x != null && Selected != null, Res.IconTagLabel, _loc.Get(_loc.RemoveExcludedKeyword));
+
+    LocalizationManager.LanguageChanged += _localize;
   }
 
   private void _updateExcludedCategoryGroups() {
@@ -130,7 +153,7 @@ public sealed class ViewerVM : ObservableObject {
       licg.IsSelected = !viewer.ExcludedCategoryGroups.Contains((CategoryGroupM)licg.Data!);
 
     Selected = viewer;
-    Core.VM.MainTabs.Activate(Res.IconEye, L.Get(_loc.TabName), this);
+    Core.VM.MainTabs.Activate(Res.IconEye, _loc.Get(_loc.TabName), this);
   }
 
   private DragDropEffects _canDropFolder(object? target, object? data, bool haveSameOrigin, bool included) {

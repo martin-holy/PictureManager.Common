@@ -9,7 +9,6 @@ using MH.Utils.Localization;
 using PictureManager.Common.Features.Common;
 using PictureManager.Common.Features.Folder;
 using PictureManager.Common.Features.MediaItem.Image;
-using PictureManager.Common.Localization;
 using System;
 using System.Diagnostics;
 using System.Globalization;
@@ -48,9 +47,13 @@ public sealed class ImagesToVideoDialog : Dialog {
     }
 
     public static void Register() { }
-  }
 
-  static ImagesToVideoDialog() { _loc.Register(); }
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
+
+    public static string Format(string key, params object?[] args) =>
+      LocalizationManager.Format(_assembly, key, args);
+  }
 
   private bool _isBusy;
   private readonly ImageM[] _items;
@@ -61,18 +64,18 @@ public sealed class ImagesToVideoDialog : Dialog {
   private readonly FolderM _outputFolder;
   private readonly Func<FolderM, string, Task> _onVideoCreated;
   private readonly BindingScope _bindingScope = new();
-  private ImagesToVideoSettings _imgToVidSettings = Core.Settings.ImagesToVideo;
+  private readonly ImagesToVideoSettings _imgToVidSettings = Core.Settings.ImagesToVideo;
 
   public bool IsBusy { get => _isBusy; set { _isBusy = value; OnPropertyChanged(); } }
 
-  public string TxtSpeed => L.Format(_loc.TxtSpeed, _imgToVidSettings.Speed);
-  public string TxtQuality => L.Format(_loc.TxtQuality, _imgToVidSettings.Quality);
-  public string TxtHeight { get; } = L.Get(_loc.TxtHeight);
+  public string TxtSpeed => _loc.Format(_loc.TxtSpeed, _imgToVidSettings.Speed);
+  public string TxtQuality => _loc.Format(_loc.TxtQuality, _imgToVidSettings.Quality);
+  public string TxtHeight { get; } = _loc.Get(_loc.TxtHeight);
 
   public ImagesToVideoDialog(ImageM[] items, Func<FolderM, string, Task> onVideoCreated) :
-    base(L.Get(_loc.Title), MH.UI.Res.IconMovieClapper) {
+    base(_loc.Get(_loc.Title), MH.UI.Res.IconMovieClapper) {
     Buttons = [
-      new(new AsyncRelayCommand(_createVideo, () => !IsBusy, MH.UI.Res.IconMovieClapper, L.Get(_loc.BtnCreate)), true),
+      new(new AsyncRelayCommand(_createVideo, () => !IsBusy, MH.UI.Res.IconMovieClapper, _loc.Get(_loc.BtnCreate)), true),
       new(CloseCommand, false, true)
     ];
 
@@ -177,8 +180,8 @@ public sealed class ImagesToVideoDialog : Dialog {
     // check for FFMPEG
     if (!File.Exists(Core.Settings.Common.FfmpegPath)) {
       await ShowAsync(new MessageDialog(
-        L.Get(_loc.ErrFfmpegTitle),
-        L.Get(_loc.ErrFfmpegMessage),
+        _loc.Get(_loc.ErrFfmpegTitle),
+        _loc.Get(_loc.ErrFfmpegMessage),
         Res.IconInformation,
         false));
       Result = 0;

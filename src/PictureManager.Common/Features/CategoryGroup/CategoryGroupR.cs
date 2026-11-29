@@ -4,7 +4,6 @@ using MH.Utils.Localization;
 using MH.Utils.Tree;
 using PictureManager.Common.Features.Keyword;
 using PictureManager.Common.Features.Person;
-using PictureManager.Common.Localization;
 using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
@@ -29,9 +28,13 @@ public class CategoryGroupR : TreeRepository<CategoryGroupM> {
     }
 
     public static void Register() { }
-  }
 
-  static CategoryGroupR() { _loc.Register(); }
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
+
+    public static string Format(string key, params object?[] args) =>
+      LocalizationManager.Format(_assembly, key, args);
+  }
 
   private readonly CoreR _coreR;
 
@@ -60,11 +63,11 @@ public class CategoryGroupR : TreeRepository<CategoryGroupM> {
     };
 
   public override string? ValidateNewItemName(ITreeItem parent, string? name) {
-    if (string.IsNullOrEmpty(name)) return L.Get(_loc.EmptyName);
+    if (string.IsNullOrEmpty(name)) return _loc.Get(_loc.EmptyName);
     return parent.Items
       .OfType<CategoryGroupM>()
       .Any(x => x.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
-        ? L.Format(_loc.GroupExists, name)
+        ? _loc.Format(_loc.GroupExists, name)
         : null;
   }
 

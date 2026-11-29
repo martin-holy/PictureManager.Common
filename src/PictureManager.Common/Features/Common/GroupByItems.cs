@@ -11,7 +11,6 @@ using PictureManager.Common.Features.MediaItem;
 using PictureManager.Common.Features.Person;
 using PictureManager.Common.Features.Segment;
 using PictureManager.Common.Interfaces;
-using PictureManager.Common.Localization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -37,14 +36,15 @@ public static class GroupByItems {
     }
 
     public static void Register() { }
+
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
   }
 
-  static GroupByItems() {
-    _loc.Register();
-
-    _dateGroup = new(Res.IconCalendar, L.Get(_loc.DateGroup));
-    _peopleGroupsGroup = new(Res.IconPeopleMultiple, L.Get(_loc.PeopleGroupsGroup));
-    _segmentSizeGroup = new(Res.IconRuler, L.Get(_loc.SegmentSizeGroup));
+  private static void _localizeStatic() {
+    _dateGroup.Name = _loc.Get(_loc.DateGroup);
+    _peopleGroupsGroup.Name = _loc.Get(_loc.PeopleGroupsGroup);
+    _segmentSizeGroup.Name = _loc.Get(_loc.SegmentSizeGroup);
   }
 
   private static readonly ListItem _dateGroup;
@@ -55,6 +55,14 @@ public static class GroupByItems {
   private static readonly Dictionary<string, string> _mediaItemsDates = new();
   private static readonly Dictionary<string, string> _dateFormats =
     new() { { "d", "d. " }, { "M", "MMMM " }, { "y", "yyyy" } };
+
+  static GroupByItems() {
+    _dateGroup = new(Res.IconCalendar, _loc.Get(_loc.DateGroup));
+    _peopleGroupsGroup = new(Res.IconPeopleMultiple, _loc.Get(_loc.PeopleGroupsGroup));
+    _segmentSizeGroup = new(Res.IconRuler, _loc.Get(_loc.SegmentSizeGroup));
+
+    LocalizationManager.LanguageChanged += _localizeStatic;
+  }
 
   public static GroupByItem<T> GetDatesInGroup<T>(IEnumerable<T> items) where T : MediaItemM =>
     items

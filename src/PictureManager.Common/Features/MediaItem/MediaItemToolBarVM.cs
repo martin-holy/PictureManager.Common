@@ -1,12 +1,11 @@
 ﻿using MH.Utils.BaseClasses;
 using MH.Utils.Localization;
 using PictureManager.Common.Layout;
-using PictureManager.Common.Localization;
 using System.Reflection;
 
 namespace PictureManager.Common.Features.MediaItem;
 
-public sealed class MediaItemToolBarVM(MediaItemsViewsVM mediaItemViews, MainWindowVM mainWindow) : ObservableObject {
+public sealed class MediaItemToolBarVM : ObservableObject {
   internal static class _loc {
     private static readonly Assembly _assembly = typeof(_loc).Assembly;
 
@@ -24,14 +23,27 @@ public sealed class MediaItemToolBarVM(MediaItemsViewsVM mediaItemViews, MainWin
     }
 
     public static void Register() { }
+
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
   }
 
-  static MediaItemToolBarVM() { _loc.Register(); }
+  private void _localize() {
+    OnPropertyChanged(nameof(TxtThumbScale));
+    OnPropertyChanged(nameof(TxtShowThumbInfo));
+    OnPropertyChanged(nameof(TxtCompareLimit));
+  }
 
-  public MediaItemsViewsVM MediaItemViews { get; } = mediaItemViews;
-  public MainWindowVM MainWindow { get; } = mainWindow;
+  public MediaItemsViewsVM MediaItemViews { get; }
+  public MainWindowVM MainWindow { get; }
 
-  public string TxtThumbScale { get; } = L.Get(_loc.TxtThumbScale);
-  public string TxtShowThumbInfo { get; } = L.Get(_loc.TxtShowThumbInfo);
-  public string TxtCompareLimit { get; } = L.Get(_loc.TxtCompareLimit);
+  public string TxtThumbScale => _loc.Get(_loc.TxtThumbScale);
+  public string TxtShowThumbInfo => _loc.Get(_loc.TxtShowThumbInfo);
+  public string TxtCompareLimit => _loc.Get(_loc.TxtCompareLimit);
+
+  public MediaItemToolBarVM(MediaItemsViewsVM mediaItemViews, MainWindowVM mainWindow) {
+    MediaItemViews = mediaItemViews;
+    MainWindow = mainWindow;
+    LocalizationManager.LanguageChanged += _localize;
+  }
 }

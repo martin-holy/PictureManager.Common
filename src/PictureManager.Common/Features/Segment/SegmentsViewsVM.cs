@@ -8,7 +8,6 @@ using MH.Utils.Localization;
 using PictureManager.Common.Features.Common;
 using PictureManager.Common.Features.MediaItem;
 using PictureManager.Common.Features.Person;
-using PictureManager.Common.Localization;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
@@ -43,9 +42,13 @@ public sealed class SegmentsViewsVM : ObservableObject {
     }
 
     public static void Register() { }
-  }
 
-  static SegmentsViewsVM() { _loc.Register(); }
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
+
+    public static string Format(string key, params object?[] args) =>
+      LocalizationManager.Format(_assembly, key, args);
+  }
 
   private readonly SegmentS _segmentS;
   private readonly Dictionary<SegmentsViewVM, SegmentM[]> _views = [];
@@ -133,12 +136,12 @@ public sealed class SegmentsViewsVM : ObservableObject {
   }
 
   public static Task<int> GetSegmentsToLoadUserInput() {
-    var md = new MessageDialog(L.Get(_loc.LoadFromTitle), L.Get(_loc.LoadFromMessage), Res.IconSegment, true);
+    var md = new MessageDialog(_loc.Get(_loc.LoadFromTitle), _loc.Get(_loc.LoadFromMessage), Res.IconSegment, true);
 
     md.Buttons = [
-      new(md.SetResult(1, MH.UI.Res.IconImage, L.Get(_loc.BtnLoadFromMediaItems)), true),
-      new(md.SetResult(2, Res.IconPeople, L.Get(_loc.BtnLoadFromPeople))),
-      new(md.SetResult(3, Res.IconSegment, L.Get(_loc.BtnLoadFromSegments)))
+      new(md.SetResult(1, MH.UI.Res.IconImage, _loc.Get(_loc.BtnLoadFromMediaItems)), true),
+      new(md.SetResult(2, Res.IconPeople, _loc.Get(_loc.BtnLoadFromPeople))),
+      new(md.SetResult(3, Res.IconSegment, _loc.Get(_loc.BtnLoadFromSegments)))
     ];
 
     return Dialog.ShowAsync(md);
@@ -182,7 +185,7 @@ public sealed class SegmentsViewsVM : ObservableObject {
 
   public void Load(SegmentM[] items, string tabTitle) {
     if (string.IsNullOrEmpty(tabTitle))
-      tabTitle = L.Format(_loc.TabNameInner, _views.Count + 1);
+      tabTitle = _loc.Format(_loc.TabNameInner, _views.Count + 1);
 
     var and = Keyboard.IsCtrlOn() && Current != null;
     var source = (and ? items.Union(Current!.Root.Source) : items).ToList();

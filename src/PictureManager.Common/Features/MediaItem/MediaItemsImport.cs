@@ -1,7 +1,6 @@
 ﻿using MH.Utils;
 using MH.Utils.BaseClasses;
 using MH.Utils.Localization;
-using PictureManager.Common.Localization;
 using System;
 using System.Collections.Generic;
 using System.Reflection;
@@ -23,9 +22,14 @@ public sealed class MediaItemsImport : ObservableObject {
     }
 
     public static void Register() { }
+
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
   }
 
-  static MediaItemsImport() { _loc.Register(); }
+  private void _localize() {
+    CancelCommand.Text = _loc.Get(_loc.Cancel);
+  }
 
   private readonly IProgress<int> _progress;
   private readonly WorkTask _task = new();
@@ -42,7 +46,8 @@ public sealed class MediaItemsImport : ObservableObject {
 
   public MediaItemsImport() {
     _progress = new Progress<int>(x => DoneCount += x);
-    CancelCommand = new(_cancelImport, null, L.Get(_loc.Cancel));
+    CancelCommand = new(_cancelImport, null, _loc.Get(_loc.Cancel));
+    LocalizationManager.LanguageChanged += _localize;
   }
 
   public async Task Import(List<MediaItemMetadata> items) {

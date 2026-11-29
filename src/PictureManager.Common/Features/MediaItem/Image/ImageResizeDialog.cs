@@ -2,7 +2,6 @@
 using MH.Utils;
 using MH.Utils.BaseClasses;
 using MH.Utils.Localization;
-using PictureManager.Common.Localization;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -45,9 +44,13 @@ public sealed class ImageResizeDialog : ParallelProgressDialog<ImageM> {
     }
 
     public static void Register() { }
-  }
 
-  static ImageResizeDialog() { _loc.Register(); }
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
+
+    public static string Format(string key, params object?[] args) =>
+      LocalizationManager.Format(_assembly, key, args);
+  }
 
   private bool _preserveThumbnail;
   private bool _preserveMetadata;
@@ -67,20 +70,20 @@ public sealed class ImageResizeDialog : ParallelProgressDialog<ImageM> {
   public double Mpx { get => _mpx; set { _mpx = value; OnPropertyChanged(); OnPropertyChanged(nameof(TxtMpx)); } }
   public double MaxMpx { get => _maxMpx; set { _maxMpx = value; OnPropertyChanged(); } }
 
-  public string TxtPreserve { get; } = L.Get(_loc.TxtPreserve);
-  public string TxtPreserveThumbnail { get; } = L.Get(_loc.TxtPreserveThumbnail);
-  public string TxtPreserveMetadata { get; } = L.Get(_loc.TxtPreserveMetadata);
-  public string TxtPreserveFolders { get; } = L.Get(_loc.TxtPreserveFolders);
-  public string TxtResizeTo { get; } = L.Get(_loc.TxtResizeTo);
-  public string TxtMpx => L.Format(_loc.TxtMpx, Mpx);
-  public string TxtSkipIfExists { get; } = L.Get(_loc.TxtSkipIfExists);
+  public string TxtPreserve { get; } = _loc.Get(_loc.TxtPreserve);
+  public string TxtPreserveThumbnail { get; } = _loc.Get(_loc.TxtPreserveThumbnail);
+  public string TxtPreserveMetadata { get; } = _loc.Get(_loc.TxtPreserveMetadata);
+  public string TxtPreserveFolders { get; } = _loc.Get(_loc.TxtPreserveFolders);
+  public string TxtResizeTo { get; } = _loc.Get(_loc.TxtResizeTo);
+  public string TxtMpx => _loc.Format(_loc.TxtMpx, Mpx);
+  public string TxtSkipIfExists { get; } = _loc.Get(_loc.TxtSkipIfExists);
 
   public AsyncRelayCommand OpenFolderBrowserCommand { get; }
 
   public ImageResizeDialog(ImageM[] items) : base(
-    L.Get(_loc.Title), Res.IconImageMultiple, items, null, L.Get(_loc.BtnResize)) {
+    _loc.Get(_loc.Title), Res.IconImageMultiple, items, null, _loc.Get(_loc.BtnResize)) {
 
-    OpenFolderBrowserCommand = new(_openFolderBrowser, Res.IconFolder, L.Get(_loc.OpenFolderBrowser));
+    OpenFolderBrowserCommand = new(_openFolderBrowser, Res.IconFolder, _loc.Get(_loc.OpenFolderBrowser));
     _setMaxMpx(items);
   }
 

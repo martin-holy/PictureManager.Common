@@ -1,6 +1,5 @@
 ﻿using MH.UI.Tree;
 using MH.Utils.Localization;
-using PictureManager.Common.Localization;
 using System.Linq;
 using System.Reflection;
 
@@ -20,12 +19,18 @@ public sealed class RatingTreeCategory : TreeCategory {
     }
 
     public static void Register() { }
+
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
   }
 
-  static RatingTreeCategory() { _loc.Register(); }
+  private void _localize() {
+    Name = _loc.Get(_loc.Title);
+  }
 
-  public RatingTreeCategory() : base(new(), Res.IconStar, L.Get(_loc.Title), (int)Category.Ratings) {
+  public RatingTreeCategory() : base(new(), Res.IconStar, _loc.Get(_loc.Title), (int)Category.Ratings) {
     _load();
+    LocalizationManager.LanguageChanged += _localize;
   }
 
   protected override void _onItemSelected(object o) =>

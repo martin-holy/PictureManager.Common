@@ -3,7 +3,6 @@ using MH.UI.Dialogs;
 using MH.Utils.BaseClasses;
 using MH.Utils.Localization;
 using PictureManager.Common.Features.Folder;
-using PictureManager.Common.Localization;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Reflection;
@@ -33,12 +32,13 @@ public sealed class FolderKeywordsDialog : Dialog {
     }
 
     public static void Register() { }
+
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
   }
 
-  static FolderKeywordsDialog() {
-    _loc.Register();
-
-    OpenCommand = new(_ => ShowAsync(new FolderKeywordsDialog()), null, L.Get(_loc.Open));
+  private static void _localizeStatic() {
+    OpenCommand.Text = _loc.Get(_loc.Open);
   }
 
   private FolderM? _selectedFolder;
@@ -47,12 +47,16 @@ public sealed class FolderKeywordsDialog : Dialog {
   public ObservableCollection<FolderM> Items { get; } = [];
   public RelayCommand<FolderM> SelectCommand { get; }
 
-  public static AsyncRelayCommand OpenCommand { get; } = null!;
+  public static AsyncRelayCommand OpenCommand { get; } = new(_ => ShowAsync(new FolderKeywordsDialog()), null, _loc.Get(_loc.Open));
 
-  public FolderKeywordsDialog() : base(L.Get(_loc.Title), Res.IconFolderPuzzle) {
+  static FolderKeywordsDialog() {
+    LocalizationManager.LanguageChanged += _localizeStatic;
+  }
+
+  public FolderKeywordsDialog() : base(_loc.Get(_loc.Title), Res.IconFolderPuzzle) {
     SelectCommand = new(x => SelectedFolder = x);
     Buttons = [
-      new(new AsyncRelayCommand(_ => _remove(SelectedFolder!), () => SelectedFolder != null, MH.UI.Res.IconXCross, L.Get(_loc.Remove))),
+      new(new AsyncRelayCommand(_ => _remove(SelectedFolder!), () => SelectedFolder != null, MH.UI.Res.IconXCross, _loc.Get(_loc.Remove))),
       new(CloseCommand, false, true)
     ];
 
@@ -61,7 +65,7 @@ public sealed class FolderKeywordsDialog : Dialog {
   }
 
   private async Task _remove(FolderM folder) {
-    if (await ShowAsync(new MessageDialog(L.Get(_loc.RemoveTitle), L.Get(_loc.RemoveMessage), MH.UI.Res.IconQuestion, true)) != 1) return;
+    if (await ShowAsync(new MessageDialog(_loc.Get(_loc.RemoveTitle), _loc.Get(_loc.RemoveMessage), MH.UI.Res.IconQuestion, true)) != 1) return;
 
     Core.R.FolderKeyword.ItemDelete(folder);
     Items.Remove(folder);

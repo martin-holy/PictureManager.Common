@@ -2,7 +2,6 @@
 using MH.Utils;
 using MH.Utils.BaseClasses;
 using MH.Utils.Localization;
-using PictureManager.Common.Localization;
 using System.Reflection;
 
 namespace PictureManager.Common.Features.Common;
@@ -25,15 +24,16 @@ public sealed class LogDialog : Dialog {
     }
 
     public static void Register() { }
+
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
   }
 
-  static LogDialog() { _loc.Register(); }
+  public string TxtWrapText { get; } = _loc.Get(_loc.TxtWrapText);
 
-  public string TxtWrapText { get; } = L.Get(_loc.TxtWrapText);
-
-  public LogDialog() : base(L.Get(_loc.Title), MH.UI.Res.IconSort) {
+  public LogDialog() : base(_loc.Get(_loc.Title), MH.UI.Res.IconSort) {
     Buttons = [
-      new(new RelayCommand(() => { Log.Items.Clear(); Result = 1; }, null, L.Get(_loc.Clear)), true),
+      new(new RelayCommand(() => { Log.Items.Clear(); Result = 1; }, null, _loc.Get(_loc.Clear)), true),
       new(CloseCommand, false, true)
     ];
   }

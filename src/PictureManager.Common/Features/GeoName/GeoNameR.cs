@@ -2,7 +2,6 @@
 using MH.Utils.DB.Repositories;
 using MH.Utils.Localization;
 using MH.Utils.Tree;
-using PictureManager.Common.Localization;
 using System;
 using System.Globalization;
 using System.Linq;
@@ -34,9 +33,10 @@ public sealed class GeoNameR : TreeRepository<GeoNameM> {
     }
 
     public static void Register() { }
-  }
 
-  static GeoNameR() { _loc.Register(); }
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
+  }
 
   private bool _webLoadDisabled;
 
@@ -64,7 +64,7 @@ public sealed class GeoNameR : TreeRepository<GeoNameM> {
     if (!Core.Settings.GeoName.LoadFromWeb) {
       if (!_webLoadDisabled) {
         _webLoadDisabled = true;
-        Log.Warning(L.Get(_loc.WarnDisabledTitle), L.Get(_loc.WarnDisabledMessage));
+        Log.Warning(_loc.Get(_loc.WarnDisabledTitle), _loc.Get(_loc.WarnDisabledMessage));
       }
 
       return null;
@@ -72,7 +72,7 @@ public sealed class GeoNameR : TreeRepository<GeoNameM> {
 
     if (string.IsNullOrEmpty(Core.Settings.GeoName.UserName)) {
       ApiLimitExceeded = true;
-      Log.Error(L.Get(_loc.ErrUserNameTitle), L.Get(_loc.ErrUserNameMessage));
+      Log.Error(_loc.Get(_loc.ErrUserNameTitle), _loc.Get(_loc.ErrUserNameMessage));
       return null;
     }
 
@@ -89,7 +89,7 @@ public sealed class GeoNameR : TreeRepository<GeoNameM> {
       if (geoNames == null) {
         ApiLimitExceeded = true;
         var errorMessage = root.SelectSingleNode("/status")?.Attributes?["message"]?.Value ?? string.Empty;
-        Log.Error(L.Get(_loc.ErrService), errorMessage);
+        Log.Error(_loc.Get(_loc.ErrService), errorMessage);
         return null;
       }
 

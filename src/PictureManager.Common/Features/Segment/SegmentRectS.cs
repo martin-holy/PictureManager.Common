@@ -6,7 +6,6 @@ using MH.Utils.Imaging;
 using MH.Utils.Localization;
 using PictureManager.Common.Features.MediaItem;
 using PictureManager.Common.Features.MediaItem.Image;
-using PictureManager.Common.Localization;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -32,9 +31,10 @@ public sealed class SegmentRectS(SegmentS segmentS) : ObservableObject {
     }
 
     public static void Register() { }
-  }
 
-  static SegmentRectS() { _loc.Register(); }
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
+  }
 
   private double _scale;
   private double _startX;
@@ -219,8 +219,8 @@ public sealed class SegmentRectS(SegmentS segmentS) : ObservableObject {
 
   public async Task Delete(SegmentRectM item) {
     if (await Dialog.ShowAsync(new MessageDialog(
-      L.Get(_loc.DeleteTitle),
-      L.Get(_loc.DeleteMessage),
+      _loc.Get(_loc.DeleteTitle),
+      _loc.Get(_loc.DeleteMessage),
       MH.UI.Res.IconQuestion,
       true)) != 1) return;
 

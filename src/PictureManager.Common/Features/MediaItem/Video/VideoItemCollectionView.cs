@@ -27,22 +27,34 @@ public class VideoItemCollectionView : CollectionView<VideoItemM> {
     }
 
     public static void Register() { }
+
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
   }
 
-  static VideoItemCollectionView() {
-    _loc.Register();
+  private void _localize() {
+    Name = _loc.Get(_loc.Title);
+  }
 
-    _sortFields = [
-      new SortField<VideoItemM>("Time", L.Get(_loc.SortFieldTime), x => x.TimeStart, StringComparer.CurrentCultureIgnoreCase)
-    ];
+  private static void _localizeStatic() {
+    _sortFields[0].Title = _loc.Get(_loc.SortFieldTime);
   }
 
   private static readonly IReadOnlyList<SortField<VideoItemM>> _sortFields;
 
   public Selecting<VideoItemM> Selected { get; } = new();
 
-  public VideoItemCollectionView() : base(Res.IconImageMultiple, L.Get(_loc.Title), [ViewMode.ThumbBig]) {
+  static VideoItemCollectionView() {
+    _sortFields = [
+      new SortField<VideoItemM>("Time", L.Get(_loc.SortFieldTime), x => x.TimeStart, StringComparer.CurrentCultureIgnoreCase)
+    ];
+
+    LocalizationManager.LanguageChanged += _localizeStatic;
+  }
+
+  public VideoItemCollectionView() : base(Res.IconImageMultiple, _loc.Get(_loc.Title), [ViewMode.ThumbBig]) {
     DefaultSortField = _sortFields[0];
+    LocalizationManager.LanguageChanged += _localize;
   }
 
   public override int GetItemSize(ViewMode viewMode, VideoItemM item, bool getWidth) =>

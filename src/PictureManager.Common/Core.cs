@@ -3,7 +3,6 @@ using MH.Utils.Extensions;
 using MH.Utils.Localization;
 using PictureManager.Common.Features.Common;
 using PictureManager.Common.Interfaces.Plugin;
-using PictureManager.Common.Localization;
 using PictureManager.Common.Utils;
 using System;
 using System.Collections.Generic;
@@ -32,9 +31,10 @@ public sealed class Core {
     }
 
     public static void Register() { }
-  }
 
-  static Core() { _loc.Register(); }
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
+  }
 
   private static Core? _inst;
   private static readonly object _lock = new();
@@ -61,13 +61,11 @@ public sealed class Core {
       (asm, key) => Log.Warning("Missing translation", $"Assembly: {asm.GetName().Name}, Key: {key}");
     LocalizationManager.Initialize(Settings.Common.Languages, new EmbeddedLanguageFileProvider(appDir));
 
-    Settings.Localize(); // this already needs localization
-
     R = new(appDir);
     return Task.Run(async () => {
       R.AddDataSources();
       Drives.UpdateSerialNumbers();
-      progress.Report(L.Get(_loc.DbMigration));
+      progress.Report(_loc.Get(_loc.DbMigration));
       R.DB.Migrate(8, DatabaseMigration.Resolver);
       R.DB.LoadAll(progress);
       R.DB.LinkReferences(progress);
@@ -76,7 +74,7 @@ public sealed class Core {
       R.DB.FillRepositories();
       R.DB.ClearDataSources();
       R.DB.SetIsReady();
-      progress.Report(L.Get(_loc.LoadingUI));
+      progress.Report(_loc.Get(_loc.LoadingUI));
     });
   }
 
@@ -105,7 +103,7 @@ public sealed class Core {
 
   private async Task LoadPlugins(IProgress<string> progress) {
     if (!Directory.Exists("plugins")) return;
-    progress.Report(L.Get(_loc.LoadingPlugins));
+    progress.Report(_loc.Get(_loc.LoadingPlugins));
 
     try {
       foreach (var pluginDir in Directory.EnumerateDirectories("plugins", "*", SearchOption.TopDirectoryOnly)) {

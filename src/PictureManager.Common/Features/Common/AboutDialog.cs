@@ -1,7 +1,6 @@
 ﻿using MH.UI.Controls;
 using MH.Utils.BaseClasses;
 using MH.Utils.Localization;
-using PictureManager.Common.Localization;
 using System;
 using System.Diagnostics;
 using System.Reflection;
@@ -22,9 +21,10 @@ public sealed class AboutDialog : Dialog {
     }
 
     public static void Register() { }
-  }
 
-  static AboutDialog() { _loc.Register(); }
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
+  }
 
   public string Version => $"Version: {Core.UiVersion} (Core: {Core.Version})";
   public string? Copyright => FileVersionInfo.GetVersionInfo(Assembly.GetExecutingAssembly().Location).LegalCopyright;
@@ -35,7 +35,7 @@ public sealed class AboutDialog : Dialog {
   public RelayCommand OpenHomePageCommand { get; }
   public RelayCommand OpenTelegramCommand { get; }
     
-  public AboutDialog() : base(L.Get(_loc.Title), MH.UI.Res.IconImage) {
+  public AboutDialog() : base(_loc.Get(_loc.Title), MH.UI.Res.IconImage) {
     OpenHomePageCommand = new(() => OpenUrl?.Invoke(HomePageUrl), null, HomePageUrl);
     OpenTelegramCommand = new(() => OpenUrl?.Invoke(TelegramUrl), null, TelegramUrl);
   }

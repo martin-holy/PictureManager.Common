@@ -1,7 +1,6 @@
 ﻿using MH.UI.Dialogs;
 using MH.Utils.Imaging;
 using MH.Utils.Localization;
-using PictureManager.Common.Localization;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
@@ -24,15 +23,16 @@ public sealed class ComputeImageHashesDialog : ProgressDialog<MediaItemM> {
     }
 
     public static void Register() { }
-  }
 
-  static ComputeImageHashesDialog() { _loc.Register(); }
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
+  }
 
   private readonly Dictionary<object, long> _hashes;
   private readonly ImagingU.ImageHashFunc _hashMethod;
 
   public ComputeImageHashesDialog(MediaItemM[] items, Dictionary<object, long> hashes, ImagingU.ImageHashFunc hashMethod) :
-    base(L.Get(_loc.Title), Res.IconCompare, items) {
+    base(_loc.Get(_loc.Title), Res.IconCompare, items) {
     _hashes = hashes;
     _hashMethod = hashMethod;
     _autoStart = true;

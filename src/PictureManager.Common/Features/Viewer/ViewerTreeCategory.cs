@@ -1,13 +1,10 @@
 ﻿using MH.UI.Tree;
 using MH.Utils.Localization;
-using PictureManager.Common.Localization;
 using System.Reflection;
 
 namespace PictureManager.Common.Features.Viewer;
 
-public sealed class ViewerTreeCategory(ViewerR r)
-  : TreeCategory<ViewerM>(new(), Res.IconEye, L.Get(_loc.Title), (int)Category.Viewers, r) {
-
+public sealed class ViewerTreeCategory : TreeCategory<ViewerM> {
   internal static class _loc {
     private static readonly Assembly _assembly = typeof(_loc).Assembly;
 
@@ -21,9 +18,18 @@ public sealed class ViewerTreeCategory(ViewerR r)
     }
 
     public static void Register() { }
+
+    public static string Get(string key) =>
+      LocalizationManager.Get(_assembly, key);
   }
 
-  static ViewerTreeCategory() { _loc.Register(); }
+  private void _localize() {
+    Name = _loc.Get(_loc.Title);
+  }
+
+  public ViewerTreeCategory(ViewerR r) : base(new(), Res.IconEye, _loc.Get(_loc.Title), (int)Category.Viewers, r) {
+    LocalizationManager.LanguageChanged += _localize;
+  }
 
   protected override void _onItemSelected(object o) =>
     Core.VM.Viewer.OpenDetail(o as ViewerM);
