@@ -163,6 +163,7 @@ public sealed class CoreVM : ObservableObject {
 
   private readonly CoreS _coreS;
   private readonly CoreR _coreR;
+  private readonly ICoreP _coreP;
 
   public ToggleDialog ToggleDialog { get; } = new();
 
@@ -214,6 +215,7 @@ public sealed class CoreVM : ObservableObject {
   internal CoreVM(CoreS coreS, CoreR coreR, ICoreP coreP) {
     _coreS = coreS;
     _coreR = coreR;
+    _coreP = coreP;
 
     SegmentVM.SetSegmentUiSize(DisplayScale);
     PersonVM.SetPersonUiSize(DisplayScale);
@@ -520,8 +522,9 @@ public sealed class CoreVM : ObservableObject {
   private void _openSettings() =>
     MainTabs.Activate(Res.IconSettings, _loc.Get(_loc.SettingsTabName), Core.Inst.AllSettings);
 
-  private static void _exportTranslations(string language = "en") {
+  private void _exportTranslations(string language = "en") {
     Localization.Registration.RegisterAll();
+    _coreP.RegisterLocalization();
     var translations = LocalizationManager.ExportTranslations(language);
 
     foreach (var pair in translations) {
