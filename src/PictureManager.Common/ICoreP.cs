@@ -8,4 +8,5 @@ public interface ICoreP {
   public string GetFilePathCache(FolderM folder, string fileNameCache);
   public string GetFolderPathCache(FolderM folder);
   public IUiMediaPlayer CreatePlayer();
+  public void RegisterLocalization();
 }
