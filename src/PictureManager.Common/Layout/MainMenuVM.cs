@@ -49,6 +49,9 @@ public class MainMenuVM : TreeView {
     RootHolder[2].Name = _loc.Get(_loc.Segments);
     RootHolder[3].Name = _loc.Get(_loc.Viewers);
     RootHolder[3].Items[0].Name = _loc.Get(_loc.ViewersAll);
+
+    foreach (var item in RootHolder.Flatten().OfType<MenuItem>())
+      item.OnPropertyChanged(nameof(MenuItem.Text));
   }
 
   public string Icon { get; } = Res.IconThreeBars;
