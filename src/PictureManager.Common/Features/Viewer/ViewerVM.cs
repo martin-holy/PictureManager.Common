@@ -61,6 +61,9 @@ public sealed class ViewerVM : ObservableObject {
     OnPropertyChanged(nameof(TxtExcludedKeywords));
     OnPropertyChanged(nameof(TxtCategoryGroups));
     OnPropertyChanged(nameof(TxtToolBarAll));
+
+    if (Core.VM.MainTabs.GetTabByData(this) is { } viewerTab)
+      viewerTab.Name = _loc.Get(_loc.TabName);
   }
 
   private static void _localizeStatic() {
