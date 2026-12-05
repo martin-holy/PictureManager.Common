@@ -48,7 +48,9 @@ public sealed class CoreVM : ObservableObject {
     public const string LogTabName = _prefix + "Log.TabName";
     public const string SettingsOpen = "Settings.Open.cmd";
     public const string SettingsTabName = "Settings.TabName";
-    public const string ExportTranslations = _prefix + "ExportTranslations";
+    public const string ExportTranslations = _prefix + "ExportTranslations.cmd";
+    public const string ExportTranslationsTitle = _prefix + "ExportTranslations.dlg.Title";
+    public const string ExportTranslationsMessage = _prefix + "ExportTranslations.dlg.Message";
     public const string SegmentsOpen = "Segments.Open.cmd";
     public const string DbSave = _prefix + "Db.Save.cmd";
     public const string DbChangesTitle = _prefix + "Db.Changes.dlg.Title";
@@ -88,6 +90,8 @@ public sealed class CoreVM : ObservableObject {
         (SettingsOpen, "Settings"),
         (SettingsTabName, "Settings"),
         (ExportTranslations, "Export translations"),
+        (ExportTranslationsTitle, "Export translations"),
+        (ExportTranslationsMessage, "Export done"),
         (SegmentsOpen, "Segments View"),
         (DbSave, "Save changes"),
         (DbChangesTitle, "Database changes"),
@@ -242,7 +246,7 @@ public sealed class CoreVM : ObservableObject {
     OpenAboutCommand = new(() => _ = Dialog.ShowAsync(new AboutDialog()), null, _loc.Get(_loc.About));
     OpenLogCommand = new(_openLog, MH.UI.Res.IconSort, _loc.Get(_loc.LogOpen));
     OpenSettingsCommand = new(_openSettings, Res.IconSettings, _loc.Get(_loc.SettingsOpen));
-    ExportTranslationsCommand = new(() => _exportTranslations(), text: _loc.Get(_loc.ExportTranslations));
+    ExportTranslationsCommand = new(() => _exportTranslations(), Res.IconTranslate, _loc.Get(_loc.ExportTranslations));
     OpenSegmentsViewsCommand = new(_ => OpenSegmentsViews(null, string.Empty), Res.IconSegment, _loc.Get(_loc.SegmentsOpen));
     SaveDbCommand = new(() => _coreR.DB.SaveAll(), () => _coreR.DB.Changes > 0, Res.IconDatabase, _loc.Get(_loc.DbSave));
     CompressImagesCommand = new(x => _compressImages(GetActive<ImageM>(x)), AnyActive<ImageM>, null, _loc.Get(_loc.ImagesCompress));
@@ -527,9 +531,20 @@ public sealed class CoreVM : ObservableObject {
     _coreP.RegisterLocalization();
     var translations = LocalizationManager.ExportTranslations(language);
 
-    foreach (var pair in translations) {
-      string path = Path.Combine(Core.Inst.AppDir, $"{pair.Key}.{language}.lang");
-      File.WriteAllText(path, pair.Value, Encoding.UTF8);
+    try {
+      foreach (var pair in translations) {
+        string path = Path.Combine(Core.Inst.AppDir, $"{pair.Key}.{language}.lang");
+        File.WriteAllText(path, pair.Value, Encoding.UTF8);
+      }
+
+      Dialog.ShowAsync(new MessageDialog(
+        _loc.Get(_loc.ExportTranslationsTitle),
+        _loc.Get(_loc.ExportTranslationsMessage),
+        Res.IconTranslate,
+        false));
+    }
+    catch(Exception ex) {
+      MH.Utils.Log.Error(ex);
     }
   }
 
