@@ -28,6 +28,11 @@ public class WhatIsNewVM {
       LocalizationManager.Get(_assembly, key);
   }
 
+  private void _localize() {
+    if (Core.VM.MainTabs.GetTabByData(this) is { } tab)
+      tab.Name = _loc.Get(_loc.TabName);
+  }
+
   private static void _localizeStatic() {
     OpenCommand.Text = _loc.Get(_loc.Open);
   }
@@ -40,6 +45,10 @@ public class WhatIsNewVM {
 
   static WhatIsNewVM() {
     LocalizationManager.LanguageChanged += _localizeStatic;
+  }
+
+  private WhatIsNewVM() {
+    LocalizationManager.LanguageChanged += _localize;
   }
 
   private static void _open() {
