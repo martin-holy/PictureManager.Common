@@ -41,6 +41,11 @@ public sealed class SegmentsDrawerVM : SegmentCollectionView {
       LocalizationManager.Get(_assembly, key);
   }
 
+  private void _localize() {
+    if (Core.VM.MainWindow.ToolsTabs.GetTabByData(this) is { } drawerTab)
+      drawerTab.Name = _loc.Get(_loc.TabName);
+  }
+
   private static void _localizeStatic() {
     OpenCommand.Text = _loc.Get(_loc.Open);
     AddSelectedCommand.Text = _loc.Get(_loc.Add);
@@ -77,6 +82,8 @@ public sealed class SegmentsDrawerVM : SegmentCollectionView {
       _ => _addOrRemove(_segmentS.Selected.Items.Intersect(Items).ToArray(), false),
       () => _segmentS.Selected.Items.Intersect(Items).Any(), Res.IconDrawerRemove, _loc.Get(_loc.Remove));
     OpenCommand = new(() => _open(Core.VM.MainWindow.ToolsTabs), Res.IconDrawer, _loc.Get(_loc.Open));
+
+    LocalizationManager.LanguageChanged += _localize;
   }
 
   private DragDropEffects _canDrop(object? target, object? data, bool haveSameOrigin) {
