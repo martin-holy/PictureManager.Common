@@ -140,6 +140,18 @@ public sealed class CoreVM : ObservableObject {
 
   private void _localize() {
     _initToggleDialog();
+
+    if (MainTabs.GetTabByData(Log) is { } logTab)
+      logTab.Name = _loc.Get(_loc.LogTabName);
+
+    if (MainTabs.GetTabByData(Core.Inst.AllSettings) is { } settingsTab)
+      settingsTab.Name = _loc.Get(_loc.SettingsTabName);
+
+    if (MainTabs.GetTabByData(People) is { } peopleTab)
+      peopleTab.Name = _loc.Get(_loc.PeopleTabName);
+
+    if (MainTabs.GetTabByData(Segment.Views) is { } segmentsTab)
+      segmentsTab.Name = _loc.Get(SegmentsViewsVM._loc.TabName);
   }
 
   private static void _localizeStatic() {
