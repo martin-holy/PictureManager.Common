@@ -33,9 +33,17 @@ public sealed class GeoNameVM {
       LocalizationManager.Get(_assembly, key);
   }
 
+  private static void _localizeStatic() {
+    NewGeoNameFromGpsCommand.Text = _loc.Get(_loc.NewFromGps);
+  }
+
   private readonly GeoNameR _r;
 
   public static AsyncRelayCommand NewGeoNameFromGpsCommand { get; private set; } = null!;
+
+  static GeoNameVM() {
+    LocalizationManager.LanguageChanged += _localizeStatic;
+  }
 
   internal GeoNameVM(GeoNameR r) {
     _r = r;
