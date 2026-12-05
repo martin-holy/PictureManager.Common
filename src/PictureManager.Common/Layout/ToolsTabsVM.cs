@@ -41,6 +41,12 @@ public sealed class ToolsTabsVM : TabControl {
 
   private void _localize() {
     NoTabsText = _loc.Get(_loc.NoTabsText);
+
+    if (GetTabByData(PeopleTab) is { } peopleTab)
+      peopleTab.Name = _loc.Get(_loc.PeopleTabName);
+
+    if (GetTabByData(PersonDetailTab) is { } personTab)
+      personTab.Name = _loc.Get(_loc.PersonDetailTabName);
   }
 
   private static void _localizeStatic() {
