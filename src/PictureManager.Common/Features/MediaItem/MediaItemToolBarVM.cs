@@ -10,15 +10,15 @@ public sealed class MediaItemToolBarVM : ObservableObject {
     private static readonly Assembly _assembly = typeof(_loc).Assembly;
 
     private const string _prefix = "MediaItems.ToolBar.";
-    public const string TxtThumbScale = _prefix + "txt.ThumbScale";
-    public const string TxtShowThumbInfo = _prefix + "txt.ShowThumbInfo";
-    public const string TxtCompareLimit = _prefix + "txt.CompareLimit";
+    public const string HintThumbScale = _prefix + "ThumbScale.hint";
+    public const string HintShowThumbInfo = _prefix + "ShowThumbInfo.hint";
+    public const string HintCompareLimit = _prefix + "CompareLimit.hint";
 
     static _loc() {
       LocalizationManager.Register(_assembly, [
-        (TxtThumbScale, "Thumbnail scale"),
-        (TxtShowThumbInfo, "Show thumbnail info"),
-        (TxtCompareLimit, "Compare limit")
+        (HintThumbScale, "Thumbnail scale"),
+        (HintShowThumbInfo, "Show thumbnail info"),
+        (HintCompareLimit, "Compare limit")
       ]);
     }
 
@@ -29,17 +29,17 @@ public sealed class MediaItemToolBarVM : ObservableObject {
   }
 
   private void _localize() {
-    OnPropertyChanged(nameof(TxtThumbScale));
-    OnPropertyChanged(nameof(TxtShowThumbInfo));
-    OnPropertyChanged(nameof(TxtCompareLimit));
+    OnPropertyChanged(nameof(HintThumbScale));
+    OnPropertyChanged(nameof(HintShowThumbInfo));
+    OnPropertyChanged(nameof(HintCompareLimit));
   }
 
   public MediaItemsViewsVM MediaItemViews { get; }
   public MainWindowVM MainWindow { get; }
 
-  public string TxtThumbScale => _loc.Get(_loc.TxtThumbScale);
-  public string TxtShowThumbInfo => _loc.Get(_loc.TxtShowThumbInfo);
-  public string TxtCompareLimit => _loc.Get(_loc.TxtCompareLimit);
+  public string HintThumbScale => _loc.Get(_loc.HintThumbScale);
+  public string HintShowThumbInfo => _loc.Get(_loc.HintShowThumbInfo);
+  public string HintCompareLimit => _loc.Get(_loc.HintCompareLimit);
 
   public MediaItemToolBarVM(MediaItemsViewsVM mediaItemViews, MainWindowVM mainWindow) {
     MediaItemViews = mediaItemViews;
