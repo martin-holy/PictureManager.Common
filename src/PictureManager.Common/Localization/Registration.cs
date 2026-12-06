@@ -2,6 +2,7 @@
 
 public static class Registration {
   public static void RegisterAll() {
+    MH.Utils.Localization.Registration.RegisterAll();
     MH.UI.Localization.Registration.RegisterAll();
 
     Core._loc.Register();
