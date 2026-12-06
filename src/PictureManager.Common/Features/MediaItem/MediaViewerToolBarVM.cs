@@ -10,11 +10,11 @@ public sealed class MediaViewerToolBarVM : ObservableObject {
     private static readonly Assembly _assembly = typeof(_loc).Assembly;
 
     private const string _prefix = "MediaViewer.ToolBar.";
-    public const string TxtExpandToFill = _prefix + "txt.ExpandToFill";
+    public const string HintExpandToFill = _prefix + "ExpandToFill.hint";
 
     static _loc() {
       LocalizationManager.Register(_assembly, [
-        (TxtExpandToFill, "Expand to fill")
+        (HintExpandToFill, "Expand to fill")
       ]);
     }
 
@@ -25,13 +25,13 @@ public sealed class MediaViewerToolBarVM : ObservableObject {
   }
 
   private void _localize() {
-    OnPropertyChanged(nameof(TxtExpandToFill));
+    OnPropertyChanged(nameof(HintExpandToFill));
   }
 
   public MediaViewerVM MediaViewer { get; }
   public MainWindowVM MainWindow { get; }
 
-  public string TxtExpandToFill => _loc.Get(_loc.TxtExpandToFill);
+  public string HintExpandToFill => _loc.Get(_loc.HintExpandToFill);
 
   public MediaViewerToolBarVM(MediaViewerVM mediaViewer, MainWindowVM mainWindow) {
     MediaViewer = mediaViewer;
