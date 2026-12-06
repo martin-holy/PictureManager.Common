@@ -20,15 +20,15 @@ public sealed class SlideshowVM : ObservableObject {
     private const string _prefix = "MediaItems.Slideshow.";
     public const string Start = _prefix + "Start.cmd";
     public const string Stop = _prefix + "Stop.cmd";
-    public const string TxtInterval = _prefix + "ToolBar.txt.Interval";
-    public const string TxtPlayPanoramicImages = _prefix + "ToolBar.txt.PlayPanoramicImages";
+    public const string HintInterval = _prefix + "ToolBar.Interval.hint";
+    public const string HintPlayPanoramicImages = _prefix + "ToolBar.PlayPanoramicImages.hint";
 
     static _loc() {
       LocalizationManager.Register(_assembly, [
         (Start, "Start slideshow"),
         (Stop, "Stop slideshow"),
-        (TxtInterval, "Slideshow interval"),
-        (TxtPlayPanoramicImages, "Play panoramic images")
+        (HintInterval, "Slideshow interval"),
+        (HintPlayPanoramicImages, "Play panoramic images")
       ]);
     }
 
@@ -39,8 +39,8 @@ public sealed class SlideshowVM : ObservableObject {
   }
 
   private void _localize() {
-    OnPropertyChanged(nameof(TxtInterval));
-    OnPropertyChanged(nameof(TxtPlayPanoramicImages));
+    OnPropertyChanged(nameof(HintInterval));
+    OnPropertyChanged(nameof(HintPlayPanoramicImages));
     StartCommand.Text = _loc.Get(_loc.Start);
     StopCommand.Text = _loc.Get(_loc.Stop);
   }
@@ -59,8 +59,8 @@ public sealed class SlideshowVM : ObservableObject {
   public int Interval { get => _interval; set { _interval = value; OnPropertyChanged(); } }
   public SlideshowState State { get => _state; set { _state = value; OnPropertyChanged(); } }
 
-  public string TxtInterval => _loc.Get(_loc.TxtInterval);
-  public string TxtPlayPanoramicImages => _loc.Get(_loc.TxtPlayPanoramicImages);
+  public string HintInterval => _loc.Get(_loc.HintInterval);
+  public string HintPlayPanoramicImages => _loc.Get(_loc.HintPlayPanoramicImages);
 
   public RelayCommand StartCommand { get; }
   public RelayCommand StopCommand { get; }
