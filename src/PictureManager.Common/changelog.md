@@ -3,7 +3,7 @@
 [U] - Update
 [B] - Bug fix
 
-2.37.0(not released):
+2.37.0:
 	- [U] VideoVM: Get FPS using new VideoMetadata
 	- [U] MediaItemS: using new VideoMetadata
 	- [U] MediaItemsImport: using new VideoMetadata
