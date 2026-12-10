@@ -3,6 +3,9 @@
 [U] - Update
 [B] - Bug fix
 
+2.37.1(not released):
+	- [B] Segments Drawer: Changes in drawer makes DB modified
+
 2.37.0:
 	- [U] VideoVM: Get FPS using new VideoMetadata
 	- [U] MediaItemS: using new VideoMetadata
