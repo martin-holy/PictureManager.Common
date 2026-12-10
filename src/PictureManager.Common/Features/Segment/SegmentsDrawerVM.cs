@@ -59,7 +59,7 @@ public sealed class SegmentsDrawerVM : SegmentCollectionView {
   public CanDropFunc CanDropFunc { get; }
   public DoDropAction DoDropAction { get; }
 
-  public static AsyncRelayCommand AddSelectedCommand { get; set; } = null!;
+  public static RelayCommand AddSelectedCommand { get; set; } = null!;
   public static AsyncRelayCommand RemoveSelectedCommand { get; set; } = null!;
   public static RelayCommand OpenCommand { get; set; } = null!;
 
@@ -76,10 +76,10 @@ public sealed class SegmentsDrawerVM : SegmentCollectionView {
     DoDropAction = _doDrop;
 
     AddSelectedCommand = new(
-      _ => _addOrRemove(_segmentS.Selected.Items.ToArray(), true),
+      () => _add([.. _segmentS.Selected.Items]),
       () => _segmentS.Selected.Items.Except(Items).Any(), Res.IconDrawerAdd, _loc.Get(_loc.Add));
     RemoveSelectedCommand = new(
-      _ => _addOrRemove(_segmentS.Selected.Items.Intersect(Items).ToArray(), false),
+      _ => _remove([.. _segmentS.Selected.Items.Intersect(Items)]),
       () => _segmentS.Selected.Items.Intersect(Items).Any(), Res.IconDrawerRemove, _loc.Get(_loc.Remove));
     OpenCommand = new(() => _open(Core.VM.MainWindow.ToolsTabs), Res.IconDrawer, _loc.Get(_loc.Open));
 
@@ -94,33 +94,35 @@ public sealed class SegmentsDrawerVM : SegmentCollectionView {
     return DragDropEffects.None;
   }
 
-  private Task _doDrop(object data, bool haveSameOrigin) =>
-    _addOrRemove(data as SegmentM[] ?? (data is SegmentM s ? [s] : []), !haveSameOrigin);
+  private Task _doDrop(object data, bool haveSameOrigin) {
+    var segments = data as SegmentM[] ?? (data is SegmentM s ? [s] : []);
 
-  private async Task _addOrRemove(SegmentM[] segments, bool add) {
-    if (!add && await Dialog.ShowAsync(new MessageDialog(
+    if (haveSameOrigin) return _remove(segments);
+
+    _add(segments);
+    return Task.CompletedTask;
+  }
+
+  private async Task _remove(SegmentM[] segments) {
+    if (await Dialog.ShowAsync(new MessageDialog(
         _loc.Get(_loc.RemoveTitle),
         _loc.Get(_loc.RemoveMessage),
         MH.UI.Res.IconQuestion,
         true)) != 1)
       return;
 
-    var count = Items.Count;
+    RemoveIfContains(segments);
+  }
 
-    if (add) {
-      var toAdd = Items.Concat(segments.Except(Items)).ToArray();
-      Items.Clear();
+  private void _add(SegmentM[] segments) {
+    var toAdd = segments.Except(Items).ToArray();
+    if (toAdd.Length == 0) return;
 
-      foreach (var segment in toAdd)
-        Items.Add(segment);
-    }
-    else
-      foreach (var segment in segments)
-        Items.Remove(segment);
+    foreach (var segment in toAdd)
+      Items.Add(segment);
 
-    if (count == Items.Count) return;
     _segmentS.Repo.ArePropsModified = true;
-    if (add) Insert(segments); else Remove(segments);
+    Insert(toAdd);
   }
 
   public void RemoveIfContains(SegmentM[] segments) {
