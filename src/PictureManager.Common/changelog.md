@@ -6,6 +6,7 @@
 2.38.0(not released):
 	- [B] Segments Drawer: Changes in drawer makes DB modified
 	- [N] Segment: Count of selected items over the thumbnail
+	- [N] MediaItem: Count of selected items over the thumbnail
 
 2.37.0:
 	- [U] VideoVM: Get FPS using new VideoMetadata
