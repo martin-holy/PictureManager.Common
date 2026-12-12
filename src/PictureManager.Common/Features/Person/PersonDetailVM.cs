@@ -40,8 +40,8 @@ public sealed class PersonDetailVM : ObservableObject {
   private PersonM? _personM;
   private IDisposable? _topSegmentsBind;
 
-  public SegmentCollectionView AllSegments { get; } = new();
-  public SegmentCollectionView TopSegments { get; } = new() { AddInOrder = false };
+  public SegmentCollectionView AllSegments { get; }
+  public SegmentCollectionView TopSegments { get; }
   public PersonM? PersonM { get => _personM; private set { _personM = value; OnPropertyChanged(); } }
   public CanDropFunc CanDropFunc { get; }
   public DoDropAction TopSegmentsDropAction { get; }
@@ -49,6 +49,8 @@ public sealed class PersonDetailVM : ObservableObject {
   public PersonDetailVM(PersonS personS, SegmentS segmentS) {
     _personS = personS;
     _segmentS = segmentS;
+    AllSegments = new(segmentS);
+    TopSegments = new(segmentS) { AddInOrder = false };
     CanDropFunc = _canDrop;
     TopSegmentsDropAction = _topSegmentsDrop;
   }

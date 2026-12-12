@@ -40,6 +40,7 @@ public class SegmentCollectionView : CollectionView<SegmentM> {
   }
 
   private static readonly IReadOnlyList<SortField<SegmentM>> _sortFields;
+  private readonly SegmentS _segmentS;
 
   static SegmentCollectionView() {
     _sortFields = [
@@ -49,10 +50,19 @@ public class SegmentCollectionView : CollectionView<SegmentM> {
     LocalizationManager.LanguageChanged += _localizeStatic;
   }
 
-  public SegmentCollectionView() : base(Res.IconSegment, _loc.Get(_loc.Title), [ViewMode.ThumbSmall]) {
+  public SegmentCollectionView(SegmentS segmentS) : base(Res.IconSegment, _loc.Get(_loc.Title), [ViewMode.ThumbSmall]) {
+    _segmentS = segmentS;
     DefaultSortField = _sortFields[0];
     LocalizationManager.LanguageChanged += _localize;
+    _segmentS.Selected.ItemsChangedEvent += _selected_ItemsChangedEvent;
   }
+
+  ~SegmentCollectionView() {
+    _segmentS.Selected.ItemsChangedEvent -= _selected_ItemsChangedEvent;
+  }
+
+  private void _selected_ItemsChangedEvent(object? sender, SegmentM[] e) =>
+    SelectedCount = _segmentS.Selected.Items.Count;
 
   public override IEnumerable<GroupByItem<SegmentM>> GetGroupByItems(IEnumerable<SegmentM> source) {
     var src = source.ToArray();
@@ -75,10 +85,10 @@ public class SegmentCollectionView : CollectionView<SegmentM> {
     string.Compare(itemA.MediaItem.FileName, itemB.MediaItem.FileName, StringComparison.CurrentCultureIgnoreCase);
 
   protected override void _onItemSelected(SelectionEventArgs<SegmentM> e) =>
-    Core.S.Segment.Select(e.Items, e.Item, e.IsCtrlOn, e.IsShiftOn);
+    _segmentS.Select(e.Items, e.Item, e.IsCtrlOn, e.IsShiftOn);
 
   protected override void _onItemOpened(SegmentM item) =>
-    Core.S.Segment.ViewMediaItemsWithSegment(this, item);
+    _segmentS.ViewMediaItemsWithSegment(this, item);
 
   public override string GetItemTemplateName(ViewMode viewMode) => "PM.DT.Segment";
 }

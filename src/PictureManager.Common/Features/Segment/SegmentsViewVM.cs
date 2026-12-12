@@ -10,7 +10,7 @@ public sealed class SegmentsViewVM : SegmentCollectionView {
   public PersonCollectionView CvPeople { get; } = new();
   public CanDragFunc CanDragFunc { get; }
 
-  public SegmentsViewVM() {
+  public SegmentsViewVM(SegmentS segmentS) : base(segmentS) {
     CanDragFunc = one => _getOneOrSelected(one as SegmentM);
   }
 

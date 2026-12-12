@@ -67,7 +67,7 @@ public sealed class SegmentsDrawerVM : SegmentCollectionView {
     LocalizationManager.LanguageChanged += _localizeStatic;
   }
 
-  public SegmentsDrawerVM(SegmentS segmentS, List<SegmentM> items) {
+  public SegmentsDrawerVM(SegmentS segmentS, List<SegmentM> items) : base(segmentS) {
     _segmentS = segmentS;
     Items = items;
 

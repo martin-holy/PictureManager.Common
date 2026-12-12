@@ -45,7 +45,7 @@ public sealed class MergePeopleDialog : Dialog {
   public MergePeopleDialog(SegmentS segmentS) : base(_loc.Get(_loc.Title), Res.IconPeople) {
     _segmentS = segmentS;
     PeopleView = new() { CanOpen = false, IsMultiSelect = false };
-    SegmentsView = new() { CanSelect = false, CanOpen = false };
+    SegmentsView = new(segmentS) { CanSelect = false, CanOpen = false };
     Buttons = [
       new(OkCommand, true),
       new(CloseCommand, false, true)

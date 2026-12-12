@@ -79,8 +79,8 @@ public sealed class SegmentsViewsVM : ObservableObject {
     if (_current != null)
       newSelected = _views[_current];
 
-    _segmentS.Selected.Set(oldSelected.Except(newSelected), false);
-    _segmentS.Selected.Set(newSelected, true);
+    _segmentS.Selected.Set(oldSelected.Except(newSelected), false, true);
+    _segmentS.Selected.Set(newSelected, true, true);
     _segmentS.OnPropertyChanged(nameof(SegmentS.CanSetAsSamePerson));
 
     OnPropertyChanged(nameof(Current));
@@ -123,7 +123,7 @@ public sealed class SegmentsViewsVM : ObservableObject {
     _addView(string.Empty);
 
   private SegmentsViewVM _addView(string tabName) {
-    var view = new SegmentsViewVM();
+    var view = new SegmentsViewVM(_segmentS);
     _views.Add(view, []);
     Current = view;
     Tabs.Activate(Res.IconSegment, tabName, view);
