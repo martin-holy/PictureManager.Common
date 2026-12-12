@@ -73,10 +73,19 @@ public class MediaItemCollectionView : CollectionView<MediaItemM> {
     DefaultSortField = SortFields.SingleOrDefault(x => x.Name.Equals(Core.Settings.MediaItem.SortField), SortFields[0]);
     DefaultSortOrder = Core.Settings.MediaItem.SortOrder;
     LocalizationManager.LanguageChanged += _localize;
+    Selected.ItemsChangedEvent += _onSelectedItemsChanged;
+    SelectedCount = Selected.Items.Count;
+  }
+
+  ~MediaItemCollectionView() {
+    Selected.ItemsChangedEvent -= _onSelectedItemsChanged;
   }
 
   private void _onThumbScaleChanged() =>
     ReWrapAll();
+
+  private void _onSelectedItemsChanged(object? sender, MediaItemM[] e) =>
+    SelectedCount = Selected.Items.Count;
 
   public override IEnumerable<GroupByItem<MediaItemM>> GetGroupByItems(IEnumerable<MediaItemM> source) {
     var src = source.ToArray();
