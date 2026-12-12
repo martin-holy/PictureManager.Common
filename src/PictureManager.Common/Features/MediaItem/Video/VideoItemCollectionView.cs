@@ -3,7 +3,6 @@ using MH.Utils;
 using MH.Utils.EventsArgs;
 using MH.Utils.Localization;
 using PictureManager.Common.Features.Common;
-using PictureManager.Common.Localization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -55,7 +54,16 @@ public class VideoItemCollectionView : CollectionView<VideoItemM> {
   public VideoItemCollectionView() : base(Res.IconImageMultiple, _loc.Get(_loc.Title), [ViewMode.ThumbBig]) {
     DefaultSortField = _sortFields[0];
     LocalizationManager.LanguageChanged += _localize;
+    Selected.ItemsChangedEvent += _onSelectedItemsChanged;
+    SelectedCount = Selected.Items.Count;
   }
+
+  ~VideoItemCollectionView() {
+    Selected.ItemsChangedEvent -= _onSelectedItemsChanged;
+  }
+
+  private void _onSelectedItemsChanged(object? sender, VideoItemM[] e) =>
+    SelectedCount = Selected.Items.Count;
 
   public override int GetItemSize(ViewMode viewMode, VideoItemM item, bool getWidth) =>
     (int)((getWidth ? item.ThumbWidth : item.ThumbHeight) * Core.Settings.MediaItem.VideoItemThumbScale);
