@@ -3,7 +3,6 @@ using MH.Utils.EventsArgs;
 using MH.Utils.Localization;
 using PictureManager.Common.Features.Common;
 using PictureManager.Common.Features.Segment;
-using PictureManager.Common.Localization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -41,6 +40,7 @@ public class PersonCollectionView : CollectionView<PersonM> {
   }
 
   private static readonly IReadOnlyList<SortField<PersonM>> _sortFields;
+  private readonly PersonS _personS; 
 
   static PersonCollectionView() {
     _sortFields = [
@@ -50,10 +50,16 @@ public class PersonCollectionView : CollectionView<PersonM> {
     LocalizationManager.LanguageChanged += _localizeStatic;
   }
 
-  public PersonCollectionView() : base(Res.IconPeopleMultiple, _loc.Get(_loc.Title), [ViewMode.ThumbSmall, ViewMode.List, ViewMode.Tiles]) {
+  public PersonCollectionView(PersonS personS) : base(Res.IconPeopleMultiple, _loc.Get(_loc.Title), [ViewMode.ThumbSmall, ViewMode.List, ViewMode.Tiles]) {
+    _personS = personS;
     DefaultSortField = _sortFields[0];
     LocalizationManager.LanguageChanged += _localize;
+    _personS.Selected.ItemsChangedEvent += _onSelectedItemsChanged;
+    SelectedCount = _personS.Selected.Items.Count;
   }
+
+  private void _onSelectedItemsChanged(object? sender, PersonM[] e) =>
+    SelectedCount = _personS.Selected.Items.Count;
 
   public override IEnumerable<GroupByItem<PersonM>> GetGroupByItems(IEnumerable<PersonM> source) {
     var src = source.ToArray();

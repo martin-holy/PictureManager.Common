@@ -561,7 +561,7 @@ public sealed class CoreVM : ObservableObject {
   }
 
   public void OpenPeopleView() {
-    People ??= new();
+    People ??= new(_coreS.Person);
     People.Reload();
     MainTabs.Activate(Res.IconPeopleMultiple, _loc.Get(_loc.PeopleTabName), People);
   }

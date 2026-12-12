@@ -42,9 +42,9 @@ public sealed class MergePeopleDialog : Dialog {
   public PersonCollectionView PeopleView { get; }
   public SegmentCollectionView SegmentsView { get; }
 
-  public MergePeopleDialog(SegmentS segmentS) : base(_loc.Get(_loc.Title), Res.IconPeople) {
+  public MergePeopleDialog(PersonS personS, SegmentS segmentS) : base(_loc.Get(_loc.Title), Res.IconPeople) {
     _segmentS = segmentS;
-    PeopleView = new() { CanOpen = false, IsMultiSelect = false };
+    PeopleView = new(personS) { CanOpen = false, IsMultiSelect = false };
     SegmentsView = new(segmentS) { CanSelect = false, CanOpen = false };
     Buttons = [
       new(OkCommand, true),
@@ -54,7 +54,7 @@ public sealed class MergePeopleDialog : Dialog {
 
   public static Task<(PersonM, SegmentM[])?> Open(PersonS personS, SegmentS segmentS, PersonM[] people) {
     if (_inst == null) {
-      _inst = new(segmentS);
+      _inst = new(personS, segmentS);
       _inst.PeopleView.ItemSelectedEvent += (_, e) =>
         _inst._setPerson(e.Item);
     }

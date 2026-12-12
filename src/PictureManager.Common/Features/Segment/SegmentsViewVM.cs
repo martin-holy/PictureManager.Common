@@ -7,7 +7,7 @@ using static MH.Utils.DragDropHelper;
 namespace PictureManager.Common.Features.Segment;
 
 public sealed class SegmentsViewVM : SegmentCollectionView {
-  public PersonCollectionView CvPeople { get; } = new();
+  public PersonCollectionView CvPeople { get; } = new(Core.S.Person);
   public CanDragFunc CanDragFunc { get; }
 
   public SegmentsViewVM(SegmentS segmentS) : base(segmentS) {

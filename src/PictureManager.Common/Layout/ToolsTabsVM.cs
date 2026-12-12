@@ -72,7 +72,7 @@ public sealed class ToolsTabsVM : TabControl {
   }
 
   public async Task OpenPeopleTab(PersonM[]? people) {
-    PeopleTab ??= new();
+    PeopleTab ??= new(Core.S.Person);
     await PeopleTab.Reload(people);
     Activate(Res.IconPeopleMultiple, _loc.Get(_loc.PeopleTabName), PeopleTab);
   }

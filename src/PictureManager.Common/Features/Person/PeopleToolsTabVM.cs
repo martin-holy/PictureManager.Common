@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 
 namespace PictureManager.Common.Features.Person;
 
-public sealed class PeopleToolsTabVM : PersonCollectionView {
+public sealed class PeopleToolsTabVM(PersonS personS) : PersonCollectionView(personS) {
   internal new static class _loc {
     private static readonly Assembly _assembly = typeof(_loc).Assembly;
 

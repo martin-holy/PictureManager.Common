@@ -5,7 +5,7 @@ using System.Linq;
 
 namespace PictureManager.Common.Features.Person;
 
-public sealed class PeopleVM : PersonCollectionView {
+public sealed class PeopleVM(PersonS personS) : PersonCollectionView(personS) {
   public void Reload() {
     var source = Core.R.Person.All.Where(x => x.Parent is not CategoryGroupM { IsHidden: true }).ToList();
     var groupByItems = source.Any(x => x.Parent is CategoryGroupM)
