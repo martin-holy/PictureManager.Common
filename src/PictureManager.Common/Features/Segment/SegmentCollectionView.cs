@@ -54,14 +54,15 @@ public class SegmentCollectionView : CollectionView<SegmentM> {
     _segmentS = segmentS;
     DefaultSortField = _sortFields[0];
     LocalizationManager.LanguageChanged += _localize;
-    _segmentS.Selected.ItemsChangedEvent += _selected_ItemsChangedEvent;
+    _segmentS.Selected.ItemsChangedEvent += _onSelectedItemsChanged;
+    SelectedCount = _segmentS.Selected.Items.Count;
   }
 
   ~SegmentCollectionView() {
-    _segmentS.Selected.ItemsChangedEvent -= _selected_ItemsChangedEvent;
+    _segmentS.Selected.ItemsChangedEvent -= _onSelectedItemsChanged;
   }
 
-  private void _selected_ItemsChangedEvent(object? sender, SegmentM[] e) =>
+  private void _onSelectedItemsChanged(object? sender, SegmentM[] e) =>
     SelectedCount = _segmentS.Selected.Items.Count;
 
   public override IEnumerable<GroupByItem<SegmentM>> GetGroupByItems(IEnumerable<SegmentM> source) {
