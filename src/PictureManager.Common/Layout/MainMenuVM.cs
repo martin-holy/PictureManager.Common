@@ -88,10 +88,10 @@ public class MainMenuVM : TreeView {
     var segments = new MenuItem(Res.IconSegment, _loc.Get(_loc.Segments), [
       new MenuItem(SegmentVM.DeleteSelectedCommand),
       new MenuItem(CoreVM.ExportSegmentsCommand),
-      new MenuItem(CoreVM.OpenSegmentsViewsCommand),
+      new MenuItem(SegmentsViewsVM.OpenCommand),
       new MenuItem(SegmentVM.SetSelectedAsSamePersonCommand),
       new MenuItem(SegmentVM.SetSelectedAsUnknownCommand),
-      new MenuItem(SegmentVM.AddEmptyViewCommand),
+      new MenuItem(SegmentsViewsVM.AddEmptyViewCommand),
       new MenuItem(SegmentsDrawerVM.OpenCommand),
       new MenuItem(SegmentsDrawerVM.AddSelectedCommand),
       new MenuItem(SegmentsDrawerVM.RemoveSelectedCommand)

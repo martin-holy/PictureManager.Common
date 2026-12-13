@@ -21,6 +21,8 @@ public sealed class SegmentsViewsVM : ObservableObject {
     private static readonly Assembly _assembly = typeof(_loc).Assembly;
 
     private const string _prefix = "Segments.";
+    public const string Open = _prefix + "Open.cmd";
+    public const string AddEmptyView = _prefix + "AddEmptyView.cmd";
     public const string LoadFromTitle = _prefix + "LoadFrom.dlg.Title";
     public const string LoadFromMessage = _prefix + "LoadFrom.dlg.Message";
     public const string BtnLoadFromMediaItems = _prefix + "LoadFrom.dlg.btn.MediaItems";
@@ -31,6 +33,8 @@ public sealed class SegmentsViewsVM : ObservableObject {
 
     static _loc() {
       LocalizationManager.Register(_assembly, [
+        (Open, "Segments View"),
+        (AddEmptyView, "Add Segments View Tab"),
         (LoadFromTitle, "Segments"),
         (LoadFromMessage, "Load segments from ..."),
         (BtnLoadFromMediaItems, "Media items"),
@@ -50,6 +54,11 @@ public sealed class SegmentsViewsVM : ObservableObject {
       LocalizationManager.Format(_assembly, key, args);
   }
 
+  private static void _localizeStatic() {
+    OpenCommand.Text = _loc.Get(_loc.Open);
+    AddEmptyViewCommand.Text = _loc.Get(_loc.AddEmptyView);
+  }
+
   private readonly SegmentS _segmentS;
   private readonly Dictionary<SegmentsViewVM, SegmentM[]> _views = [];
   private SegmentsViewVM? _current;
@@ -57,8 +66,17 @@ public sealed class SegmentsViewsVM : ObservableObject {
   public SegmentsViewsTabsVM Tabs { get; } = new();
   public SegmentsViewVM? Current { get => _current; private set => _setCurrent(value); }
 
+  public static AsyncRelayCommand OpenCommand { get; private set; } = null!;
+  public static RelayCommand AddEmptyViewCommand { get; set; } = null!;
+
+  static SegmentsViewsVM() {
+    LocalizationManager.LanguageChanged += _localizeStatic;
+  }
+
   public SegmentsViewsVM(SegmentS segmentS) {
     _segmentS = segmentS;
+    OpenCommand = new(_ => Open(null, string.Empty), Res.IconSegment, _loc.Get(_loc.Open));
+    AddEmptyViewCommand = new(_addEmptyView, Res.IconTabPlus, _loc.Get(_loc.AddEmptyView));
     Tabs.PropertyChanged += _onTabsPropertyChanged;
     Tabs.TabClosedEvent += _onTabsTabClosed;
   }
@@ -86,6 +104,11 @@ public sealed class SegmentsViewsVM : ObservableObject {
     OnPropertyChanged(nameof(Current));
   }
 
+  private void _addEmptyView() {
+    Core.VM.MainTabs.Activate(Res.IconSegment, _loc.Get(_loc.TabName), this);
+    AddEmptyView();
+  }
+
   private void _onTabsPropertyChanged(object? sender, PropertyChangedEventArgs e) {
     if (e.Is(nameof(Tabs.Selected)) && Tabs.Selected?.Data is SegmentsViewVM view)
       Current = view;
@@ -102,6 +125,18 @@ public sealed class SegmentsViewsVM : ObservableObject {
     var arr = items.ToArray();
     foreach (var view in _views.Keys)
       view.Remove(arr);
+  }
+
+  public async Task Open(SegmentM[]? segments, string tabTitle) {
+    if (segments == null) {
+      var result = await GetSegmentsToLoadUserInput();
+      if (result < 1) return;
+      segments = [.. GetSegments(result)];
+    }
+
+    Core.VM.MainTabs.Activate(Res.IconSegment, _loc.Get(_loc.TabName), this);
+    Core.VM.MainWindow.IsInViewMode = false;
+    Load(segments, tabTitle);
   }
 
   public void Close() {

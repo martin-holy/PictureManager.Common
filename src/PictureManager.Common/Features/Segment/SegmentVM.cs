@@ -21,7 +21,6 @@ public sealed class SegmentVM : ObservableObject {
     private static readonly Assembly _assembly = typeof(_loc).Assembly;
 
     private const string _prefix = "Segments.";
-    public const string AddEmptyView = _prefix + "AddEmptyView.cmd";
     public const string LoadByKeyword = _prefix + "LoadByKeyword.cmd";
     public const string LoadByPerson = _prefix + "LoadByPerson.cmd";
     public const string AddToPersonTopSegments = _prefix + "AddToPersonTopSegments.cmd";
@@ -36,7 +35,6 @@ public sealed class SegmentVM : ObservableObject {
 
     static _loc() {
       LocalizationManager.Register(_assembly, [
-        (AddEmptyView, "Add Segments View Tab"),
         (LoadByKeyword, "Load Segments"),
         (LoadByPerson, "Load Segments"),
         (AddToPersonTopSegments, "Add selected to Top segments"),
@@ -63,7 +61,6 @@ public sealed class SegmentVM : ObservableObject {
   }
 
   private static void _localizeStatic() {
-    AddEmptyViewCommand.Text = _loc.Get(_loc.AddEmptyView);
     LoadByKeywordCommand.Text = _loc.Get(_loc.LoadByKeyword);
     LoadByPersonCommand.Text = _loc.Get(_loc.LoadByPerson);
     AddSelectedToPersonsTopSegmentsCommand.Text = _loc.Get(_loc.AddToPersonTopSegments);
@@ -85,7 +82,6 @@ public sealed class SegmentVM : ObservableObject {
   public SegmentsViewsVM Views { get; }
   public SegmentRectVM Rect { get; }
 
-  public static RelayCommand AddEmptyViewCommand { get; set; } = null!;
   public static AsyncRelayCommand<KeywordM> LoadByKeywordCommand { get; set; } = null!;
   public static AsyncRelayCommand<PersonM> LoadByPersonCommand { get; set; } = null!;
   public static RelayCommand<PersonM> AddSelectedToPersonsTopSegmentsCommand { get; set; } = null!;
@@ -105,7 +101,6 @@ public sealed class SegmentVM : ObservableObject {
     Views = new(_s);
     Rect = new(s.Rect);
 
-    AddEmptyViewCommand = new(_addEmptyView, Res.IconTabPlus, _loc.Get(_loc.AddEmptyView));
     LoadByKeywordCommand = new((x, _) => _loadBy(x!), x => x != null, Res.IconSegment, _loc.Get(_loc.LoadByKeyword));
     LoadByPersonCommand = new((x, _) => _loadBy(x!), x => x != null, Res.IconSegment, _loc.Get(_loc.LoadByPerson));
     AddSelectedToPersonsTopSegmentsCommand = new(_addSelectedToPersonsTopSegments, _canAddSelectedToPersonsTopSegments, Res.IconSegmentAdd, _loc.Get(_loc.AddToPersonTopSegments));
@@ -117,16 +112,11 @@ public sealed class SegmentVM : ObservableObject {
     _s.Selected.ItemsChangedEvent += _onSelectedSegmentsChanged;
   }
 
-  private void _addEmptyView() {
-    _coreVM.MainTabs.Activate(Res.IconSegment, _loc.Get(SegmentsViewsVM._loc.TabName), Views);
-    Views.AddEmptyView();
-  }
-
   private Task _loadBy(KeywordM k) =>
-    _coreVM.OpenSegmentsViews(_r.GetBy(k, Keyboard.IsShiftOn()).ToArray(), k.GetFullName("-", x => x.Name));
+    _coreVM.Segment.Views.Open(_r.GetBy(k, Keyboard.IsShiftOn()).ToArray(), k.GetFullName("-", x => x.Name));
 
   private Task _loadBy(PersonM p) =>
-    _coreVM.OpenSegmentsViews(_r.GetBy(p).ToArray(), p.Name);
+    _coreVM.Segment.Views.Open(_r.GetBy(p).ToArray(), p.Name);
 
   private void _addSelectedToPersonsTopSegments(PersonM? person) {
     Core.S.Person.AddToTopSegments(person!, _s.Selected.Items);

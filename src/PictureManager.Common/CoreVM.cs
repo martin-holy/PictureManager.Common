@@ -51,7 +51,6 @@ public sealed class CoreVM : ObservableObject {
     public const string ExportTranslations = _prefix + "ExportTranslations.cmd";
     public const string ExportTranslationsTitle = _prefix + "ExportTranslations.dlg.Title";
     public const string ExportTranslationsMessage = _prefix + "ExportTranslations.dlg.Message";
-    public const string SegmentsOpen = "Segments.Open.cmd";
     public const string DbSave = _prefix + "Db.Save.cmd";
     public const string DbChangesTitle = _prefix + "Db.Changes.dlg.Title";
     public const string DbChangesMessage = _prefix + "Db.Changes.dlg.Message";
@@ -92,7 +91,6 @@ public sealed class CoreVM : ObservableObject {
         (ExportTranslations, "Export translations"),
         (ExportTranslationsTitle, "Export translations"),
         (ExportTranslationsMessage, "Export done"),
-        (SegmentsOpen, "Segments View"),
         (DbSave, "Save changes"),
         (DbChangesTitle, "Database changes"),
         (DbChangesMessage, "There are some changes in Picture Manager database.\nDo you want to save them?"),
@@ -161,7 +159,6 @@ public sealed class CoreVM : ObservableObject {
     OpenLogCommand.Text = _loc.Get(_loc.LogOpen);
     OpenSettingsCommand.Text = _loc.Get(_loc.SettingsOpen);
     ExportTranslationsCommand.Text = _loc.Get(_loc.ExportTranslations);
-    OpenSegmentsViewsCommand.Text = _loc.Get(_loc.SegmentsOpen);
     SaveDbCommand.Text = _loc.Get(_loc.DbSave);
     CompressImagesCommand.Text = _loc.Get(_loc.ImagesCompress);
     GetGeoNamesFromWebCommand.Text = _loc.Get(_loc.GeoNameGetFromWeb);
@@ -209,7 +206,6 @@ public sealed class CoreVM : ObservableObject {
   public static AsyncRelayCommand<FolderM> ExportSegmentsToCommand { get; private set; } = null!;
   public static RelayCommand OpenAboutCommand { get; private set; } = null!;
   public static RelayCommand OpenLogCommand { get; private set; } = null!;
-  public static AsyncRelayCommand OpenSegmentsViewsCommand { get; private set; } = null!;
   public static RelayCommand OpenSettingsCommand { get; private set; } = null!;
   public static RelayCommand ExportTranslationsCommand { get; set; } = null!;
   public static RelayCommand SaveDbCommand { get; private set; } = null!;
@@ -259,7 +255,6 @@ public sealed class CoreVM : ObservableObject {
     OpenLogCommand = new(_openLog, MH.UI.Res.IconSort, _loc.Get(_loc.LogOpen));
     OpenSettingsCommand = new(_openSettings, Res.IconSettings, _loc.Get(_loc.SettingsOpen));
     ExportTranslationsCommand = new(() => _exportTranslations(), Res.IconTranslate, _loc.Get(_loc.ExportTranslations));
-    OpenSegmentsViewsCommand = new(_ => OpenSegmentsViews(null, string.Empty), Res.IconSegment, _loc.Get(_loc.SegmentsOpen));
     SaveDbCommand = new(() => _coreR.DB.SaveAll(), () => _coreR.DB.Changes > 0, Res.IconDatabase, _loc.Get(_loc.DbSave));
     CompressImagesCommand = new(x => _compressImages(GetActive<ImageM>(x)), AnyActive<ImageM>, null, _loc.Get(_loc.ImagesCompress));
     GetGeoNamesFromWebCommand = new((x, _) => _getGeoNamesFromWeb(GetActive<ImageM>(x)), AnyActive<ImageM>, Res.IconLocationCheckin, _loc.Get(_loc.GeoNameGetFromWeb));
@@ -564,18 +559,6 @@ public sealed class CoreVM : ObservableObject {
     People ??= new(_coreS.Person);
     People.Reload();
     MainTabs.Activate(Res.IconPeopleMultiple, _loc.Get(_loc.PeopleTabName), People);
-  }
-
-  public async Task OpenSegmentsViews(SegmentM[]? segments, string tabTitle) {
-    if (segments == null) {
-      var result = await SegmentsViewsVM.GetSegmentsToLoadUserInput();
-      if (result < 1) return;
-      segments = SegmentsViewsVM.GetSegments(result).ToArray();
-    }
-    
-    MainTabs.Activate(Res.IconSegment, _loc.Get(SegmentsViewsVM._loc.TabName), Segment.Views);
-    MainWindow.IsInViewMode = false;
-    Segment.Views.Load(segments, tabTitle);
   }
 
   private void _compressImages(ImageM[] items) =>
