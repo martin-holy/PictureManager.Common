@@ -54,6 +54,11 @@ public sealed class SegmentsViewsVM : ObservableObject {
       LocalizationManager.Format(_assembly, key, args);
   }
 
+  private void _localize() {
+    if (Core.VM.MainTabs.GetTabByData(this) is { } segmentsTab)
+      segmentsTab.Name = _loc.Get(_loc.TabName);
+  }
+
   private static void _localizeStatic() {
     OpenCommand.Text = _loc.Get(_loc.Open);
     AddEmptyViewCommand.Text = _loc.Get(_loc.AddEmptyView);
@@ -79,6 +84,7 @@ public sealed class SegmentsViewsVM : ObservableObject {
     AddEmptyViewCommand = new(_addEmptyView, Res.IconTabPlus, _loc.Get(_loc.AddEmptyView));
     Tabs.PropertyChanged += _onTabsPropertyChanged;
     Tabs.TabClosedEvent += _onTabsTabClosed;
+    LocalizationManager.LanguageChanged += _localize;
   }
 
   private void _setCurrent(SegmentsViewVM? value) {
