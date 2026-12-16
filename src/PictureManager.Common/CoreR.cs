@@ -94,120 +94,120 @@ public sealed class CoreR {
       .ToDictionary(x => x.Key!.Name, x => x.AsEnumerable());
 
   public void AttachEvents() {
-    CategoryGroup.ItemDeletedEvent += OnCategoryGroupDeleted;
+    CategoryGroup.ItemDeletedEvent += _onCategoryGroupDeleted;
 
-    Folder.ItemCreatedEvent += OnFolderCreated;
-    Folder.ItemRenamedEvent += OnFolderRenamed;
-    Folder.ItemDeletedEvent += OnFolderDeleted;
-    Folder.ItemsDeletedEvent += OnFoldersDeleted;
+    Folder.ItemCreatedEvent += _onFolderCreated;
+    Folder.ItemRenamedEvent += _onFolderRenamed;
+    Folder.ItemDeletedEvent += _onFolderDeleted;
+    Folder.ItemsDeletedEvent += _onFoldersDeleted;
 
-    GeoLocation.ItemDeletedEvent += OnGeoLocationDeleted;
-    GeoLocation.ItemUpdatedEvent += OnGeoLocationUpdated;
+    GeoLocation.ItemDeletedEvent += _onGeoLocationDeleted;
+    GeoLocation.ItemUpdatedEvent += _onGeoLocationUpdated;
 
-    GeoName.ItemDeletedEvent += OnGeoNameDeleted;
+    GeoName.ItemDeletedEvent += _onGeoNameDeleted;
 
-    Keyword.ItemDeletedEvent += OnKeywordDeleted;
-    Keyword.ItemRenamedEvent += OnKeywordRenamed;
+    Keyword.ItemDeletedEvent += _onKeywordDeleted;
+    Keyword.ItemRenamedEvent += _onKeywordRenamed;
 
-    MediaItem.ItemDeletedEvent += OnMediaItemDeleted;
-    MediaItem.OrientationChangedEvent += OnMediaItemsOrientationChanged;
+    MediaItem.ItemDeletedEvent += _onMediaItemDeleted;
+    MediaItem.OrientationChangedEvent += _onMediaItemsOrientationChanged;
 
-    Person.ItemDeletedEvent += OnPersonDeleted;
-    Person.ItemRenamedEvent += OnPersonRenamed;
+    Person.ItemDeletedEvent += _onPersonDeleted;
+    Person.ItemRenamedEvent += _onPersonRenamed;
 
-    Segment.ItemCreatedEvent += OnSegmentCreated;
-    Segment.ItemDeletedEvent += OnSegmentDeleted;
-    Segment.ItemsDeletedEvent += OnSegmentsDeleted;
-    Segment.SegmentsKeywordsChangedEvent += OnSegmentsKeywordsChanged;
-    Segment.SegmentPersonChangedEvent += OnSegmentPersonChanged;
-    Segment.SegmentsPersonChangedEvent += OnSegmentsPersonChanged;
+    Segment.ItemCreatedEvent += _onSegmentCreated;
+    Segment.ItemDeletedEvent += _onSegmentDeleted;
+    Segment.ItemsDeletedEvent += _onSegmentsDeleted;
+    Segment.SegmentsKeywordsChangedEvent += _onSegmentsKeywordsChanged;
+    Segment.SegmentPersonChangedEvent += _onSegmentPersonChanged;
+    Segment.SegmentsPersonChangedEvent += _onSegmentsPersonChanged;
   }
 
-  private void OnCategoryGroupDeleted(object? sender, CategoryGroupM item) {
+  private void _onCategoryGroupDeleted(object? sender, CategoryGroupM item) {
     Keyword.MoveGroupItemsToRoot(item);
     Person.MoveGroupItemsToRoot(item);
   }
 
-  private void OnFolderCreated(object? sender, FolderM item) {
+  private void _onFolderCreated(object? sender, FolderM item) {
     FolderKeyword.LoadIfContains(item.Parent as FolderM);
   }
 
-  private void OnFolderRenamed(object? sender, FolderM item) {
+  private void _onFolderRenamed(object? sender, FolderM item) {
     FolderKeyword.LoadIfContains(item);
   }
 
-  private void OnFoldersDeleted(object? sender, IList<FolderM> item) {
+  private void _onFoldersDeleted(object? sender, IList<FolderM> item) {
     FolderKeyword.Reload();
   }
 
-  private void OnFolderDeleted(object? sender, FolderM item) {
+  private void _onFolderDeleted(object? sender, FolderM item) {
     FavoriteFolder.ItemDeleteByFolder(item);
-    MediaItem.ItemsDelete(item.MediaItems.Cast<MediaItemM>().ToArray());
+    MediaItem.ItemsDelete([.. item.MediaItems.Cast<MediaItemM>()]);
   }
 
-  private void OnGeoLocationUpdated(object? sender, GeoLocationM item) {
+  private void _onGeoLocationUpdated(object? sender, GeoLocationM item) {
     MediaItem.ModifyIfContains(item);
   }
 
-  private void OnGeoLocationDeleted(object? sender, GeoLocationM item) {
+  private void _onGeoLocationDeleted(object? sender, GeoLocationM item) {
     MediaItem.ModifyIfContains(item);
   }
 
-  private void OnGeoNameDeleted(object? sender, GeoNameM item) {
+  private void _onGeoNameDeleted(object? sender, GeoNameM item) {
     GeoLocation.RemoveGeoName(item);
   }
 
-  private void OnKeywordDeleted(object? sender, KeywordM item) {
+  private void _onKeywordDeleted(object? sender, KeywordM item) {
     Person.RemoveKeyword(item);
     Segment.RemoveKeyword(item);
     MediaItem.RemoveKeyword(item);
   }
 
-  private void OnKeywordRenamed(object? sender, KeywordM item) {
+  private void _onKeywordRenamed(object? sender, KeywordM item) {
     MediaItem.ModifyIfContains(item);
   }
 
-  private void OnMediaItemDeleted(object? sender, MediaItemM item) {
+  private void _onMediaItemDeleted(object? sender, MediaItemM item) {
     Segment.ItemsDelete(item.Segments?.ToArray());
     if (item.GeoLocation != null)
       MediaItemGeoLocation.IsModified = true;
   }
 
-  private void OnMediaItemsOrientationChanged(object? sender, RealMediaItemM[] items) {
+  private void _onMediaItemsOrientationChanged(object? sender, RealMediaItemM[] items) {
     foreach (var rmi in items)
       rmi.SetThumbSize(true);
   }
 
-  private void OnPersonDeleted(object? sender, PersonM item) {
+  private void _onPersonDeleted(object? sender, PersonM item) {
     MediaItem.RemovePerson(item);
     Segment.RemovePerson(item);
   }
 
-  private void OnPersonRenamed(object? sender, PersonM item) {
+  private void _onPersonRenamed(object? sender, PersonM item) {
     MediaItem.ModifyIfContains(item);
   }
 
-  private void OnSegmentCreated(object? sender, SegmentM e) {
+  private void _onSegmentCreated(object? sender, SegmentM e) {
     MediaItem.AddSegment(e);
   }
 
-  private void OnSegmentDeleted(object? sender, SegmentM item) {
+  private void _onSegmentDeleted(object? sender, SegmentM item) {
     Person.OnSegmentPersonChanged(item, item.Person, null);
   }
 
-  private void OnSegmentsDeleted(object? sender, IList<SegmentM> items) {
+  private void _onSegmentsDeleted(object? sender, IList<SegmentM> items) {
     MediaItem.RemoveSegments(items);
   }
 
-  private void OnSegmentsKeywordsChanged(object? sender, SegmentM[] items) {
+  private void _onSegmentsKeywordsChanged(object? sender, SegmentM[] items) {
     MediaItem.ModifyIfContains(items);
   }
 
-  private void OnSegmentPersonChanged(object? sender, (SegmentM, PersonM?, PersonM?) e) {
+  private void _onSegmentPersonChanged(object? sender, (SegmentM, PersonM?, PersonM?) e) {
     Person.OnSegmentPersonChanged(e.Item1, e.Item2, e.Item3);
   }
 
-  private void OnSegmentsPersonChanged(object? sender, (SegmentM[], PersonM?, PersonM[]) e) {
+  private void _onSegmentsPersonChanged(object? sender, (SegmentM[], PersonM?, PersonM[]) e) {
     Person.OnSegmentsPersonChanged(e.Item1, e.Item2, e.Item3);
     MediaItem.TogglePerson(e.Item1);
   }
