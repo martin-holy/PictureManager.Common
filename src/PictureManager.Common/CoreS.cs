@@ -42,26 +42,26 @@ public class CoreS(CoreR coreR) : ObservableObject {
   public ViewerS Viewer { get; } = new(coreR);
 
   public void AttachEvents() {
-    coreR.Folder.ItemCreatedEvent += OnFolderCreated;
-    coreR.Person.ItemDeletedEvent += OnPersonDeleted;
-    coreR.Segment.ItemDeletedEvent += OnSegmentDeleted;
-    coreR.Segment.SegmentsPersonChangedEvent += OnSegmentsPersonChanged;
+    coreR.Folder.ItemCreatedEvent += _onFolderCreated;
+    coreR.Person.ItemDeletedEvent += _onPersonDeleted;
+    coreR.Segment.ItemDeletedEvent += _onSegmentDeleted;
+    coreR.Segment.SegmentsPersonChangedEvent += _onSegmentsPersonChanged;
   }
 
-  private void OnFolderCreated(object? sender, FolderM item) {
+  private void _onFolderCreated(object? sender, FolderM item) {
     if (item is not DriveM drive || !coreR.Viewer.All.Any(x => x.IsDefault)) return;
     Log.Warning(_loc.Format(_loc.WarnNewDriveDetectedTitle, drive.Name), _loc.Get(_loc.WarnNewDriveDetectedMessage));
   }
 
-  private void OnPersonDeleted(object? sender, PersonM item) {
+  private void _onPersonDeleted(object? sender, PersonM item) {
     Person.Selected.Set(item, false);
   }
 
-  private void OnSegmentDeleted(object? sender, SegmentM item) {
+  private void _onSegmentDeleted(object? sender, SegmentM item) {
     Segment.Selected.Set(item, false);
   }
 
-  private void OnSegmentsPersonChanged(object? sender, (SegmentM[], PersonM?, PersonM[]) e) {
+  private void _onSegmentsPersonChanged(object? sender, (SegmentM[], PersonM?, PersonM[]) e) {
     Segment.Selected.DeselectAll();
   }
 }
