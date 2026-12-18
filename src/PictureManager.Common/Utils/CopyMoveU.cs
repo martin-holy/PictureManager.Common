@@ -43,7 +43,7 @@ public sealed class CopyMoveU(FileOperationMode mode, CoreR coreR) {
   }
 
   private readonly FileOperationDialog _dlg = new(_modeToString(mode));
-  private readonly Dictionary<MediaItemM, string> _renamed = new();
+  private readonly Dictionary<MediaItemM, string> _renamed = [];
   private readonly HashSet<MediaItemM> _replaced = [];
   private readonly List<(SegmentM, SegmentM)> _segments = [];
   private readonly List<(VideoItemM, VideoItemM)> _videoItems = [];
@@ -64,11 +64,11 @@ public sealed class CopyMoveU(FileOperationMode mode, CoreR coreR) {
     return await work;
   }
 
-  public static async Task CopyMoveFolder(FolderM src, FolderM dest, FileOperationMode mode) {
+  public static async Task CopyMoveFolder(FolderM src, FolderM dst, FileOperationMode mode) {
     try {
       Core.R.IsCopyMoveInProgress = true;
       var cm = new CopyMoveU(mode, Core.R);
-      if (!await cm.Do(cm.CopyMoveFolder(src, dest))) return;
+      if (!await cm.Do(cm.CopyMoveFolder(src, dst))) return;
 
       Core.R.FolderKeyword.Reload();
       if (mode == FileOperationMode.Move)
@@ -82,11 +82,11 @@ public sealed class CopyMoveU(FileOperationMode mode, CoreR coreR) {
     }
   }
 
-  public static async Task CopyMoveMediaItems(RealMediaItemM[] items, FolderM dest, FileOperationMode mode) {
+  public static async Task CopyMoveMediaItems(RealMediaItemM[] items, FolderM dst, FileOperationMode mode) {
     try {
       Core.R.IsCopyMoveInProgress = true;
       var cm = new CopyMoveU(mode, Core.R);
-      if (!await cm.Do(cm.CopyMoveMediaItems(items, dest))) return;
+      if (!await cm.Do(cm.CopyMoveMediaItems(items, dst))) return;
 
       if (mode == FileOperationMode.Move) {
         var mis = items.Except(cm.Skipped).ToList();
@@ -102,36 +102,36 @@ public sealed class CopyMoveU(FileOperationMode mode, CoreR coreR) {
     }
   }
 
-  public async Task<bool> CopyMoveFolder(FolderM src, FolderM dest) {
+  public async Task<bool> CopyMoveFolder(FolderM src, FolderM dst) {
     _dlg.IsIndeterminate = true;
-    await Task.Run(() => CopyMoveFolderRecursive(src, dest));
-    CopyMoveFolderInDBRecursive(src, dest);
-    CopySegmentsCacheOnDrive();
-    CopyVideoItemsCacheOnDrive();
+    await Task.Run(() => _copyMoveFolderRecursive(src, dst));
+    _opyMoveFolderInDBRecursive(src, dst);
+    _copySegmentsCacheOnDrive();
+    _copyVideoItemsCacheOnDrive();
     return true;
   }
 
-  public async Task<bool> CopyMoveMediaItems(RealMediaItemM[] items, FolderM dest) {
+  public async Task<bool> CopyMoveMediaItems(RealMediaItemM[] items, FolderM dst) {
     _dlg.IsIndeterminate = false;
-    await Task.Run(() => CopyMoveMediaItemsFiles(items, dest));
-    CopyMoveMediaItemsInDB(items, dest);
-    CopySegmentsCacheOnDrive();
-    CopyVideoItemsCacheOnDrive();
+    await Task.Run(() => _copyMoveMediaItemsFiles(items, dst));
+    _copyMoveMediaItemsInDB(items, dst);
+    _copySegmentsCacheOnDrive();
+    _copyVideoItemsCacheOnDrive();
     return true;
   }
 
-  private async Task CopyMoveFolderRecursive(FolderM src, FolderM dest) {
+  private async Task _copyMoveFolderRecursive(FolderM src, FolderM dst) {
     // create target folder and reload sub folders to update DB
-    Directory.CreateDirectory(IOExtensions.PathCombine(dest.FullPath, src.Name));
+    Directory.CreateDirectory(IOExtensions.PathCombine(dst.FullPath, src.Name));
     await Tasks.RunOnUiThread(() => {
       src.LoadSubFolders(false);
-      dest.LoadSubFolders(false);
+      dst.LoadSubFolders(false);
     });
 
     var srcPath = src.FullPath;
     var srcPathCache = src.FullPathCache;
     var srcPathLength = srcPath.Length + 1;
-    var target = dest.GetByName(src.Name);
+    var target = dst.GetByName(src.Name);
     var targetPath = target!.FullPath;
     var targetPathCache = target.FullPathCache;
 
@@ -147,13 +147,13 @@ public sealed class CopyMoveU(FileOperationMode mode, CoreR coreR) {
 
       _dlg.Progress.Report([0, srcPath, targetPath, srcFileName]);
 
-      if (await ResolveTargetFileName(src, target, srcFileName, targetPath, mi) is not var (targetFilePath, targetFileName, createdMi))
+      if (await _resolveTargetFileName(src, target, srcFileName, targetPath, mi) is not var (targetFilePath, targetFileName, createdMi))
         continue;
 
       if (mi == null) mi = createdMi;
 
       try {
-        CopyMoveFileOnDrive(srcFilePath, targetFilePath);
+        _copyMoveFileOnDrive(srcFilePath, targetFilePath);
       }
       catch (Exception ex) {
         Log.Error(ex, mi?.FilePath ?? _loc.Get(_loc.ErrMediaItemIsNull));
@@ -161,59 +161,59 @@ public sealed class CopyMoveU(FileOperationMode mode, CoreR coreR) {
         continue;
       }
 
-      CopyMoveCacheOnDrive(mi, srcPathCache, targetPathCache, targetFileName);
+      _copyMoveCacheOnDrive(mi, srcPathCache, targetPathCache, targetFileName);
     }
 
     if (src.HasSubFolders) // recursive copy/move
       foreach (var srcSub in src.Items.OfType<FolderM>())
-        await CopyMoveFolderRecursive(srcSub, target);
+        await _copyMoveFolderRecursive(srcSub, target);
   }
 
-  private void CopyMoveFolderInDBRecursive(FolderM src, FolderM dest) {
-    CopyMoveCommonInDB();
+  private void _opyMoveFolderInDBRecursive(FolderM src, FolderM dst) {
+    _opyMoveCommonInDB();
     switch (mode) {
-      case FileOperationMode.Copy: CopyMoveFolderInDBRecursive(src, dest, MediaItemCopy, null); break;
-      case FileOperationMode.Move: CopyMoveFolderInDBRecursive(src, dest, MediaItemMove, DeleteEmptyFolder); break;
+      case FileOperationMode.Copy: _copyMoveFolderInDBRecursive(src, dst, _mediaItemCopy, null); break;
+      case FileOperationMode.Move: _copyMoveFolderInDBRecursive(src, dst, _mediaItemMove, _releteEmptyFolder); break;
     }
   }
 
-  private void CopyMoveMediaItemsInDB(IEnumerable<RealMediaItemM> items, FolderM dest) {
-    CopyMoveCommonInDB();
+  private void _copyMoveMediaItemsInDB(IEnumerable<RealMediaItemM> items, FolderM dst) {
+    _opyMoveCommonInDB();
     switch (mode) {
-      case FileOperationMode.Copy: CopyMoveMediaItemsInDB(items, dest, MediaItemCopy); break;
-      case FileOperationMode.Move: CopyMoveMediaItemsInDB(items, dest, MediaItemMove); break;
+      case FileOperationMode.Copy: _copyMoveMediaItemsInDB(items, dst, _mediaItemCopy); break;
+      case FileOperationMode.Move: _copyMoveMediaItemsInDB(items, dst, _mediaItemMove); break;
     }
   }
 
-  private void CopyMoveCommonInDB() {
-    coreR.MediaItem.ItemsDelete(_replaced.ToArray());
+  private void _opyMoveCommonInDB() {
+    coreR.MediaItem.ItemsDelete([.. _replaced]);
     if (mode != FileOperationMode.Move) return;
     foreach (var (mi, newFileName) in _renamed)
       mi.FileName = newFileName;
   }
 
-  private void CopyMoveFolderInDBRecursive(FolderM src, FolderM dest, Action<RealMediaItemM, FolderM> itemAction, Action<FolderM>? folderAction) {
-    if (dest.GetByName(src.Name) is not { } targetFolder) return;
-    CopyMoveMediaItemsInDB(src.MediaItems, targetFolder, itemAction);
+  private void _copyMoveFolderInDBRecursive(FolderM src, FolderM dst, Action<RealMediaItemM, FolderM> itemAction, Action<FolderM>? folderAction) {
+    if (dst.GetByName(src.Name) is not { } targetFolder) return;
+    _copyMoveMediaItemsInDB(src.MediaItems, targetFolder, itemAction);
 
     foreach (var subFolder in src.Items.OfType<FolderM>().ToArray())
-      CopyMoveFolderInDBRecursive(subFolder, targetFolder, itemAction, folderAction);
+      _copyMoveFolderInDBRecursive(subFolder, targetFolder, itemAction, folderAction);
 
     folderAction?.Invoke(src);
   }
 
-  private void DeleteEmptyFolder(FolderM folder) {
+  private void _releteEmptyFolder(FolderM folder) {
     if (!IOExtensions.DeleteDirectoryIfEmpty(folder.FullPath)) return;
     IOExtensions.DeleteDirectoryIfEmpty(folder.FullPathCache);
     coreR.Folder.TreeItemDelete(folder);
   }
 
-  private void CopyMoveMediaItemsInDB(IEnumerable<RealMediaItemM> items, FolderM dest, Action<RealMediaItemM, FolderM> action) =>
-    items.Except(Skipped).Cast<RealMediaItemM>().ToList().ForEach(mi => action(mi, dest));
+  private void _copyMoveMediaItemsInDB(IEnumerable<RealMediaItemM> items, FolderM dst, Action<RealMediaItemM, FolderM> action) =>
+    items.Except(Skipped).Cast<RealMediaItemM>().ToList().ForEach(mi => action(mi, dst));
 
-  private async Task CopyMoveMediaItemsFiles(IReadOnlyList<RealMediaItemM> items, FolderM dest) {
-    var count = items.Count;
-    var targetPathCache = dest.FullPathCache;
+  private async Task _copyMoveMediaItemsFiles(RealMediaItemM[] items, FolderM dst) {
+    var count = items.Length;
+    var targetPathCache = dst.FullPathCache;
 
     for (int i = 0; i < count; i++) {
       RealMediaItemM mi = items[i];
@@ -224,26 +224,26 @@ public sealed class CopyMoveU(FileOperationMode mode, CoreR coreR) {
 
       var srcPath = mi.Folder.FullPath;
       var srcPathCache = mi.Folder.FullPathCache;
-      var targetPath = dest.FullPath;
+      var targetPath = dst.FullPath;
 
       _dlg.Progress.Report([Convert.ToInt32((double)i / count * 100), srcPath, targetPath, mi.FileName]);
 
-      if (await ResolveTargetFileName(mi.Folder, dest, mi.FileName, targetPath, mi) is not var (targetFilePath, targetFileName, _))
+      if (await _resolveTargetFileName(mi.Folder, dst, mi.FileName, targetPath, mi) is not var (targetFilePath, targetFileName, _))
         continue;
 
       try {
-        CopyMoveFileOnDrive(IOExtensions.PathCombine(srcPath, mi.FileName), targetFilePath);
+        _copyMoveFileOnDrive(IOExtensions.PathCombine(srcPath, mi.FileName), targetFilePath);
       }
       catch (Exception) {
         Skipped.Add(mi);
         continue;
       }
 
-      CopyMoveCacheOnDrive(mi, srcPathCache, targetPathCache, targetFileName);
+      _copyMoveCacheOnDrive(mi, srcPathCache, targetPathCache, targetFileName);
     }
   }
 
-  private async Task<(string, string, RealMediaItemM?)?> ResolveTargetFileName(FolderM src, FolderM target, string srcFileName, string targetPath, RealMediaItemM? srcMi) {
+  private async Task<(string, string, RealMediaItemM?)?> _resolveTargetFileName(FolderM src, FolderM target, string srcFileName, string targetPath, RealMediaItemM? srcMi) {
     var targetFileName = srcFileName;
     var targetFilePath = IOExtensions.PathCombine(targetPath, targetFileName);
     if (!File.Exists(targetFilePath)) return new(targetFilePath, targetFileName, srcMi);
@@ -274,20 +274,20 @@ public sealed class CopyMoveU(FileOperationMode mode, CoreR coreR) {
     return new(targetFilePath, targetFileName, srcMi);
   }
 
-  private void CopyMoveFileOnDrive(string src, string dest) {
+  private void _copyMoveFileOnDrive(string src, string dst) {
     switch (mode) {
       case FileOperationMode.Copy:
-        File.Copy(src, dest, true);
+        File.Copy(src, dst, true);
         break;
       case FileOperationMode.Move: {
-        if (File.Exists(dest)) File.Delete(dest);
-        File.Move(src, dest);
+        if (File.Exists(dst)) File.Delete(dst);
+        File.Move(src, dst);
         break;
       }
     }
   }
 
-  private void CopyMoveCacheOnDrive(MediaItemM? mi, string srcPathCache, string targetPathCache, string targetFileName) {
+  private void _copyMoveCacheOnDrive(MediaItemM? mi, string srcPathCache, string targetPathCache, string targetFileName) {
     if (mi == null) return;
     var mis = new List<MediaItemM> { mi };
     var fileNames = new List<(string, string)>();
@@ -304,7 +304,7 @@ public sealed class CopyMoveU(FileOperationMode mode, CoreR coreR) {
         var src = IOExtensions.PathCombine(srcPathCache, fileName.Item1);
         if (!File.Exists(src)) continue;
         Directory.CreateDirectory(targetPathCache);
-        CopyMoveFileOnDrive(src, IOExtensions.PathCombine(targetPathCache, fileName.Item2));
+        _copyMoveFileOnDrive(src, IOExtensions.PathCombine(targetPathCache, fileName.Item2));
       }
     }
     catch (Exception) {
@@ -312,25 +312,25 @@ public sealed class CopyMoveU(FileOperationMode mode, CoreR coreR) {
     }
   }
 
-  private void CopySegmentsCacheOnDrive() {
-    CopyCacheOnDrive(_segments
+  private void _copySegmentsCacheOnDrive() {
+    _copyCacheOnDrive(_segments
       .GroupBy(x => x.Item2.MediaItem.Folder)
       .Select(x => (x.Key.FullPathCache, x.Select(y => (y.Item1.FilePathCache, y.Item2.FilePathCache)))));
   }
 
-  private void CopyVideoItemsCacheOnDrive() =>
-    CopyCacheOnDrive(_videoItems
+  private void _copyVideoItemsCacheOnDrive() =>
+    _copyCacheOnDrive(_videoItems
       .GroupBy(x => x.Item2.Folder)
       .Select(x => (x.Key.FullPathCache, x.Select(y => (y.Item1.FilePathCache, y.Item2.FilePathCache)))));
 
-  private void CopyCacheOnDrive(IEnumerable<(string, IEnumerable<(string, string)>)> folders) {
+  private void _copyCacheOnDrive(IEnumerable<(string, IEnumerable<(string, string)>)> folders) {
     if (mode != FileOperationMode.Copy) return;
     try {
       foreach (var folder in folders) {
         Directory.CreateDirectory(folder.Item1);
-        foreach (var (src, dest) in folder.Item2) {
+        foreach (var (src, dst) in folder.Item2) {
           if (!File.Exists(src)) continue;
-          CopyMoveFileOnDrive(src, dest);
+          _copyMoveFileOnDrive(src, dst);
         }
       }
     }
@@ -347,7 +347,7 @@ public sealed class CopyMoveU(FileOperationMode mode, CoreR coreR) {
     return mi;
   }
 
-  private void MediaItemCopy(RealMediaItemM mi, FolderM folder) {
+  private void _mediaItemCopy(RealMediaItemM mi, FolderM folder) {
     var fileName = _renamed.TryGetValue(mi, out var newFileName) ? newFileName : mi.FileName;
     var copy = folder.MediaItems.GetByFileName(fileName) ?? coreR.MediaItem.ItemCreate(folder, fileName);
     if (copy == null) return;
@@ -356,12 +356,12 @@ public sealed class CopyMoveU(FileOperationMode mode, CoreR coreR) {
     copy.Height = mi.Height;
     copy.Orientation = mi.Orientation;
     copy.IsOnlyInDb = mi.IsOnlyInDb;
-    MediaItemCopyCommon(mi, copy);
-    MediaItemVideoCopyClips(mi as VideoM, copy as VideoM);
-    MediaItemVideoCopyImages(mi as VideoM, copy as VideoM);
+    _mediaItemCopyCommon(mi, copy);
+    _mediaItemVideoCopyClips(mi as VideoM, copy as VideoM);
+    _mediaItemVideoCopyImages(mi as VideoM, copy as VideoM);
   }
 
-  private void MediaItemVideoCopyClips(VideoM? vid, VideoM? copy) {
+  private void _mediaItemVideoCopyClips(VideoM? vid, VideoM? copy) {
     if (vid?.VideoClips == null || copy == null) return;
     copy.VideoClips = [];
     foreach (var vc in vid.VideoClips) {
@@ -369,22 +369,22 @@ public sealed class CopyMoveU(FileOperationMode mode, CoreR coreR) {
       vcCopy.TimeEnd = vc.TimeEnd;
       vcCopy.Volume = vc.Volume;
       vcCopy.Speed = vc.Speed;
-      MediaItemCopyCommon(vc, vcCopy);
+      _mediaItemCopyCommon(vc, vcCopy);
       _videoItems.Add((vc, vcCopy));
     }
   }
 
-  private void MediaItemVideoCopyImages(VideoM? vid, VideoM? copy) {
+  private void _mediaItemVideoCopyImages(VideoM? vid, VideoM? copy) {
     if (vid?.VideoImages == null || copy == null) return;
     copy.VideoImages = [];
     foreach (var vi in vid.VideoImages) {
       var viCopy = coreR.VideoImage.CustomItemCreate(copy, vi.TimeStart);
-      MediaItemCopyCommon(vi, viCopy);
+      _mediaItemCopyCommon(vi, viCopy);
       _videoItems.Add((vi, viCopy));
     }
   }
 
-  private void MediaItemCopyCommon(MediaItemM mi, MediaItemM copy) {
+  private void _mediaItemCopyCommon(MediaItemM mi, MediaItemM copy) {
     copy.Rating = mi.Rating;
     copy.Comment = mi.Comment;
 
@@ -404,8 +404,8 @@ public sealed class CopyMoveU(FileOperationMode mode, CoreR coreR) {
         _segments.Add(new(segment, coreR.Segment.ItemCopy(segment, copy)));
   }
 
-  private void MediaItemMove(RealMediaItemM item, FolderM folder) {
-    if (item.GeoLocation != null && MoveToAnotherDrive(item, folder))
+  private void _mediaItemMove(RealMediaItemM item, FolderM folder) {
+    if (item.GeoLocation != null && _moveToAnotherDrive(item, folder))
       coreR.MediaItemGeoLocation.IsModified = true;
 
     item.Folder.MediaItems.Remove(item);
@@ -414,6 +414,6 @@ public sealed class CopyMoveU(FileOperationMode mode, CoreR coreR) {
     coreR.MediaItem.ModifyOnlyRepository(item);
   }
 
-  private static bool MoveToAnotherDrive(RealMediaItemM item, FolderM folder) =>
+  private static bool _moveToAnotherDrive(RealMediaItemM item, FolderM folder) =>
     !ReferenceEquals(item.Folder.GetParentOf<DriveM>(), folder.GetParentOf<DriveM>());
 }
