@@ -70,7 +70,7 @@ public sealed class Core {
       R.DB.LoadAll(progress);
       R.DB.LinkReferences(progress);
       R.DB.LinkProps(progress);
-      await LoadPlugins(progress);
+      await _loadPlugins(progress);
       R.DB.FillRepositories();
       R.DB.ClearDataSources();
       R.DB.SetIsReady();
@@ -92,7 +92,7 @@ public sealed class Core {
 
     foreach (var plugin in Plugins) plugin.AfterInit(S, VM);
 
-    AttachEvents();
+    _attachEvents();
 
     S.Viewer.SetCurrent(R.Viewer.All.SingleOrDefault(x => x.IsDefault));
     S.Viewer.Current?.UpdateHashSets();
@@ -101,7 +101,7 @@ public sealed class Core {
     R.CategoryGroup.AddCategory(R.Keyword.Tree);
   }
 
-  private async Task LoadPlugins(IProgress<string> progress) {
+  private async Task _loadPlugins(IProgress<string> progress) {
     if (!Directory.Exists("plugins")) return;
     progress.Report(_loc.Get(_loc.LoadingPlugins));
 
@@ -118,7 +118,7 @@ public sealed class Core {
     }
   }
 
-  private void AttachEvents() {
+  private static void _attachEvents() {
     Settings.GeoName.PropertyChanged += (_, e) => {
       if (e.Is(nameof(Settings.GeoName.UserName)))
         R.GeoName.ApiLimitExceeded = false;
