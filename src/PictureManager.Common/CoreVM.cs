@@ -277,7 +277,7 @@ public sealed class CoreVM : ObservableObject {
 
   public T[] GetActive<T>(FolderM? folder = null) where T : MediaItemM =>
     folder != null
-      ? folder.GetMediaItems(Keyboard.IsShiftOn()).OfType<T>().ToArray()
+      ? [.. folder.GetMediaItems(Keyboard.IsShiftOn()).OfType<T>()]
       : MainWindow.IsInViewMode
         ? MediaItem.Current is T current ? [current] : []
         : MediaItem.Views.Current?.Selected.Items.OfType<T>().ToArray() ?? [];
@@ -403,7 +403,7 @@ public sealed class CoreVM : ObservableObject {
   private void _onMediaItemsDeleted(object? sender, IList<MediaItemM> items) {
     _updateMediaItemsCount();
     MediaItem.Views.RemoveMediaItems(items);
-    Video.CurrentVideoItems.Remove(items.OfType<VideoItemM>().ToArray());
+    Video.CurrentVideoItems.Remove([.. items.OfType<VideoItemM>()]);
 
     if (!MainWindow.IsInViewMode) return;
 
@@ -427,7 +427,7 @@ public sealed class CoreVM : ObservableObject {
     var all = items.OfType<VideoItemM>().Select(x => x.Video).Concat(items).Distinct().ToArray();
     MediaItem.OnMetadataChanged(all);
     MediaItem.Views.UpdateViews(all);
-    Video.CurrentVideoItems.Update(items.OfType<VideoItemM>().ToArray());
+    Video.CurrentVideoItems.Update([.. items.OfType<VideoItemM>()]);
     MainWindow.TreeViewCategories.MarkUsedKeywordsAndPeople();
     MainWindow.StatusBar.UpdateRating();
   }
@@ -436,7 +436,7 @@ public sealed class CoreVM : ObservableObject {
     if (MainWindow.IsInViewMode && items.Contains(MediaItem.Current))
       MediaItem.Current = MediaItem.Current;
 
-    MediaItem.Views.ReWrapViews(items.Cast<MediaItemM>().ToArray());
+    MediaItem.Views.ReWrapViews([.. items.Cast<MediaItemM>()]);
     if (items.Contains(Video.Current))
       Video.CurrentVideoItems.ReWrapAll();
   }
@@ -504,7 +504,7 @@ public sealed class CoreVM : ObservableObject {
   }
 
   private void _exportSegments() =>
-    _ = Dialog.ShowAsync(new ExportSegmentsDialog(_coreS.Segment.Selected.Items.Where(x => x.MediaItem is ImageM).ToArray()));
+    _ = Dialog.ShowAsync(new ExportSegmentsDialog([.. _coreS.Segment.Selected.Items.Where(x => x.MediaItem is ImageM)]));
 
   private async Task _exportSegmentsTo(FolderM? folder) {
     if (folder == null ||
@@ -516,7 +516,7 @@ public sealed class CoreVM : ObservableObject {
       return;
 
     await Dialog.ShowAsync(new ExportSegmentsDialog(
-      _coreS.Segment.Selected.Items.Where(x => x.MediaItem is ImageM).ToArray(),
+      [.. _coreS.Segment.Selected.Items.Where(x => x.MediaItem is ImageM)],
       folder.FullPath));
   }
 
@@ -563,7 +563,7 @@ public sealed class CoreVM : ObservableObject {
 
   private async Task _getGeoNamesFromWeb(ImageM[] items) {
     if (await GetGeoNamesFromWebDialog.Open(items, _coreR))
-      _coreR.MediaItem.RaiseMetadataChanged(items.Cast<MediaItemM>().ToArray());
+      _coreR.MediaItem.RaiseMetadataChanged([.. items.Cast<MediaItemM>()]);
   }
 
   private void _imagesToVideo(ImageM[] items) {
@@ -585,7 +585,7 @@ public sealed class CoreVM : ObservableObject {
 
   private async Task _readGeoLocationFromFiles(ImageM[] items) {
     await Dialog.ShowAsync(new ReadGeoLocationFromFilesDialog(items));
-    _coreR.MediaItem.RaiseMetadataChanged(items.Cast<MediaItemM>().ToArray());
+    _coreR.MediaItem.RaiseMetadataChanged([.. items.Cast<MediaItemM>()]);
   }
 
   private static void _resizeImages(ImageM[] items) =>
@@ -621,26 +621,26 @@ public sealed class CoreVM : ObservableObject {
   private void _initToggleDialog() {
     var ttSegment = new ToggleDialogTargetType<SegmentM>(
       Res.IconSegment,
-      _ => _coreS.Segment.Selected.Items.ToArray(),
+      _ => [.. _coreS.Segment.Selected.Items],
       count => _loc.FormatPlural(_loc.ToggleOnSegment, count));
 
     var ttPerson = new ToggleDialogTargetType<PersonM>(
       Res.IconPeople,
-      _ => _coreS.Person.Selected.Items.ToArray(),
+      _ => [.. _coreS.Person.Selected.Items],
       count => _loc.FormatPlural(_loc.ToggleOnPerson, count));
 
     var ttMediaItem = new ToggleDialogTargetType<MediaItemM>(
       MH.UI.Res.IconImage,
       item => item is PersonM person
-        ? GetActive<MediaItemM>().Where(mi => mi.Segments?.GetPeople().Contains(person) != true).ToArray()
+        ? [.. GetActive<MediaItemM>().Where(mi => mi.Segments?.GetPeople().Contains(person) != true)]
         : GetActive<MediaItemM>(),
       count => _loc.FormatPlural(_loc.ToggleOnMediaItem, count));
 
     var ttVideoItem = new ToggleDialogTargetType<MediaItemM>(
       MH.UI.Res.IconMovieClapper,
       item => item is PersonM person
-        ? Video.CurrentVideoItems.Selected.Items.Where(mi => mi.Segments?.GetPeople().Contains(person) != true).Cast<MediaItemM>().ToArray()
-        : Video.CurrentVideoItems.Selected.Items.Cast<MediaItemM>().ToArray(),
+        ? [.. Video.CurrentVideoItems.Selected.Items.Where(mi => mi.Segments?.GetPeople().Contains(person) != true).Cast<MediaItemM>()]
+        : [.. Video.CurrentVideoItems.Selected.Items.Cast<MediaItemM>()],
       count => _loc.FormatPlural(_loc.ToggleOnVideoItem, count));
 
     var stKeyword = new ToggleDialogSourceType<KeywordM>(Res.IconTagLabel, _loc.Get(_loc.ToggleKeywordTitle), _loc.Get(_loc.ToggleKeywordMessage));
