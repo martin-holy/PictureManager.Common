@@ -23,53 +23,53 @@ public static class VideoThumbsU {
       return;
     }
 
-    var videos = GetVideos(items, rebuild);
+    var videos = _getVideos(items, rebuild);
     if (videos.Length > 0)
-      CoreVM.VideoFrameSaver.Save(videos, OnSave, OnError, OnFinished);
+      CoreVM.VideoFrameSaver.Save(videos, _onSave, _onError, _onFinished);
   }
 
-  private static VfsVideo[] GetVideos(MediaItemM[] items, bool rebuild) {
+  private static VfsVideo[] _getVideos(MediaItemM[] items, bool rebuild) {
     var vids = items.OfType<VideoM>().Concat(items.OfType<VideoItemM>().Select(x => x.Video)).Distinct().ToArray();
     var vidsItems = items.GetVideoItems().GroupBy(x => x.Video);
     var dic = new Dictionary<VideoM, VfsVideo>();
 
     foreach (var vid in vids) {
       var frames = new List<VfsFrame>();
-      AddFrames(vid, frames, rebuild);
+      _addFrames(vid, frames, rebuild);
       dic.Add(vid, new(vid.FilePath, vid.Orientation.ToAngle(), frames));
     }
 
     foreach (var vidItems in vidsItems)
       foreach (var vi in vidItems)
-        AddFrames(vi, dic[vidItems.Key].Frames, rebuild);
+        _addFrames(vi, dic[vidItems.Key].Frames, rebuild);
 
-    return dic.Values.Where(x => x.Frames.Any()).ToArray();
+    return [.. dic.Values.Where(x => x.Frames.Count != 0)];
   }
 
-  private static void AddFrames(MediaItemM mi, List<VfsFrame> frames, bool rebuild) {
+  private static void _addFrames(MediaItemM mi, List<VfsFrame> frames, bool rebuild) {
     if (rebuild || !File.Exists(mi.FilePathCache)) {
       _workingOn!.Add(mi);
-      frames.Add(ToVfsFrame(mi));
+      frames.Add(_toVfsFrame(mi));
     }
 
-    frames.AddRange(ToVfsFrames(mi.GetSegments(), rebuild));
+    frames.AddRange(_toVfsFrames(mi.GetSegments(), rebuild));
   }
 
-  private static IEnumerable<VfsFrame> ToVfsFrames(IEnumerable<SegmentM> segments, bool rebuild) {
+  private static IEnumerable<VfsFrame> _toVfsFrames(IEnumerable<SegmentM> segments, bool rebuild) {
     foreach (var s in segments.Where(s => rebuild || !File.Exists(s.FilePathCache))) {
       _workingOn!.Add(s.MediaItem);
-      yield return ToVfsFrame(s);
+      yield return _toVfsFrame(s);
     }
   }
 
-  private static VfsFrame ToVfsFrame(MediaItemM mi) => new(
+  private static VfsFrame _toVfsFrame(MediaItemM mi) => new(
     mi,
     mi is VideoItemM vi ? vi.TimeStart : 0,
     mi.FilePathCache,
     Core.Settings.MediaItem.ThumbSize,
     Core.Settings.Common.JpegQuality);
 
-  private static VfsFrame ToVfsFrame(SegmentM s) => new(
+  private static VfsFrame _toVfsFrame(SegmentM s) => new(
     s,
     s.MediaItem is VideoItemM vi ? vi.TimeStart : 0,
     s.FilePathCache,
@@ -77,7 +77,7 @@ public static class VideoThumbsU {
     Core.Settings.Common.JpegQuality,
     (int)s.X, (int)s.Y, (int)s.Size, (int)s.Size);
 
-  private static void OnSave(VfsFrame frame) {
+  private static void _onSave(VfsFrame frame) {
     switch (frame.Source) {
       case MediaItemM mi:
         MediaItemVM.ThumbConverter.IgnoreCache.Add(mi);
@@ -90,7 +90,7 @@ public static class VideoThumbsU {
     }
   }
 
-  private static void OnError(VfsFrame frame, Exception ex) {
+  private static void _onError(VfsFrame frame, Exception ex) {
     switch (frame.Source) {
       case MediaItemM mi:
         MediaItemVM.ThumbConverter.ErrorCache.Add(mi);
@@ -103,7 +103,7 @@ public static class VideoThumbsU {
     }
   }
 
-  private static void OnFinished() {
+  private static void _onFinished() {
     _workingOn!.Clear();
     if (_todo!.Count == 0) return;
     var todo = _todo.ToArray();
