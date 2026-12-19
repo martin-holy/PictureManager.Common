@@ -67,7 +67,7 @@ public class StatusBarVM(CoreVM coreVM) : ObservableObject {
     var items = Core.VM.GetActive<MediaItemM>();
     FileSize = await Task.Run(() => {
       try {
-        return items.Any()
+        return items.Length != 0
           ? IOExtensions.FileSizeToString(items.Sum(mi => new FileInfo(mi.FilePath).Length))
           : string.Empty;
       }
