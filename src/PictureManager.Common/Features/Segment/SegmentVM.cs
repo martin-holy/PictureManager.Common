@@ -113,10 +113,10 @@ public sealed class SegmentVM : ObservableObject {
   }
 
   private Task _loadBy(KeywordM k) =>
-    _coreVM.Segment.Views.Open(_r.GetBy(k, Keyboard.IsShiftOn()).ToArray(), k.GetFullName("-", x => x.Name));
+    _coreVM.Segment.Views.Open([.. _r.GetBy(k, Keyboard.IsShiftOn())], k.GetFullName("-", x => x.Name));
 
   private Task _loadBy(PersonM p) =>
-    _coreVM.Segment.Views.Open(_r.GetBy(p).ToArray(), p.Name);
+    _coreVM.Segment.Views.Open([.. _r.GetBy(p)], p.Name);
 
   private void _addSelectedToPersonsTopSegments(PersonM? person) {
     Core.S.Person.AddToTopSegments(person!, _s.Selected.Items);
@@ -134,10 +134,10 @@ public sealed class SegmentVM : ObservableObject {
      person?.TopSegments?.Any(_s.Selected.Items.Contains) == true;
 
   private Task _setSelectedAsSamePerson(CancellationToken token) =>
-    _s.SetSelectedAsSamePerson(_s.Selected.Items.ToArray());
+    _s.SetSelectedAsSamePerson([.. _s.Selected.Items]);
 
   private Task _setSelectedAsUnknown(CancellationToken token) =>
-    _setAsUnknown(_s.Selected.Items.ToArray(), _r);
+    _setAsUnknown([.. _s.Selected.Items], _r);
 
   private bool _canSetSelectedAsUnknown() =>
     _s.Selected.Items.Count > 0;
@@ -145,7 +145,7 @@ public sealed class SegmentVM : ObservableObject {
   private static async Task _setAsUnknown(SegmentM[] segments, SegmentR r) {
     var msg = _loc.FormatPlural(_loc.SetAsUnknownMessage, segments.Length);
     if (await Dialog.ShowAsync(new MessageDialog(_loc.Get(_loc.SetAsUnknownTitle), msg, MH.UI.Res.IconQuestion, true)) != 1) return;
-    r.ChangePerson(null, segments, segments.GetPeople().ToArray());
+    r.ChangePerson(null, segments, [.. segments.GetPeople()]);
   }
 
   private async Task _deleteSelected(CancellationToken token) {
