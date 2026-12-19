@@ -45,9 +45,9 @@ public sealed class ViewerM : TreeItem, IEquatable<ViewerM> {
   }
 
   public void UpdateHashSets() {
-    _incFolders = IncludedFolders.ToHashSet();
-    _excFolders = ExcludedFolders.ToHashSet();
-    _excKeywords = ExcludedKeywords.ToHashSet();
+    _incFolders = [.. IncludedFolders];
+    _excFolders = [.. ExcludedFolders];
+    _excKeywords = [.. ExcludedKeywords];
     _incFoldersTree = [];
 
     foreach (var fo in IncludedFolders.SelectMany(x => x.GetThisAndParents()))
