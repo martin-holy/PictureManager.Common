@@ -37,6 +37,12 @@ public sealed class MediaItemsViewsVM : ObservableObject {
     public const string TabNamePeople = _prefix + "TabName.People";
     public const string TabNameSegments = _prefix + "TabName.Segments";
     public const string LoadModified = _prefix + "LoadModified.cmd";
+    public const string LoadByFolder = _prefix + "LoadByFolder.cmd";
+    public const string LoadByFolderRecursive = _prefix + "LoadByFolderRecursive.cmd";
+    public const string LoadByFolderAppend = _prefix + "LoadByFolderAppend.cmd";
+    public const string LoadByFolderAppendRecursive = _prefix + "LoadByFolderAppendRecursive.cmd";
+    public const string LoadByFolderExclude = _prefix + "LoadByFolderExclude.cmd";
+    public const string LoadByFolderExcludeRecursive = _prefix + "LoadByFolderExcludeRecursive.cmd";
 
     static _loc() {
       LocalizationManager.Register(_assembly, [
@@ -54,6 +60,12 @@ public sealed class MediaItemsViewsVM : ObservableObject {
         (TabNamePeople, "By People"),
         (TabNameSegments, "By Segments"),
         (LoadModified, "Load Modified"),
+        (LoadByFolder, "Load"),
+        (LoadByFolderRecursive, "Load recursive"),
+        (LoadByFolderAppend, "Append"),
+        (LoadByFolderAppendRecursive, "Append recursive"),
+        (LoadByFolderExclude, "Exclude"),
+        (LoadByFolderExcludeRecursive, "Exclude recursive")
       ]);
     }
 
@@ -90,6 +102,12 @@ public sealed class MediaItemsViewsVM : ObservableObject {
   public static AsyncRelayCommand ViewModifiedCommand { get; set; } = null!;
   public static AsyncRelayCommand CompareAverageHashCommand { get; set; } = null!;
   public static AsyncRelayCommand ComparePHashCommand { get; set; } = null!;
+  public static AsyncRelayCommand<ITreeItem> LoadByFolderCommand { get; set; } = null!;
+  public static AsyncRelayCommand<ITreeItem> LoadByFolderRecursiveCommand { get; set; } = null!;
+  public static AsyncRelayCommand<ITreeItem> LoadByFolderAppendCommand { get; set; } = null!;
+  public static AsyncRelayCommand<ITreeItem> LoadByFolderAppendRecursiveCommand { get; set; } = null!;
+  public static AsyncRelayCommand<ITreeItem> LoadByFolderExcludeCommand { get; set; } = null!;
+  public static AsyncRelayCommand<ITreeItem> LoadByFolderExcludeRecursiveCommand { get; set; } = null!;
 
   public event EventHandler? CurrentViewSelectionChangedEvent;
 
@@ -105,7 +123,7 @@ public sealed class MediaItemsViewsVM : ObservableObject {
     AddViewCommand = new(() => _addView(_loc.Get(_loc.TabNameEmpty)), Res.IconTabPlus, _loc.Get(_loc.AddView));
     CopyPathsCommand = new(
       () => Clipboard.SetText(string.Join("\n", Current!.Selected.Items.Select(x => x.FilePath))),
-      () => Current?.Selected.Items.Any() == true, null, _loc.Get(_loc.CopyPaths));
+      () => Current?.Selected.Items.Count != 0 == true, null, _loc.Get(_loc.CopyPaths));
     LoadByTagCommand = new(LoadByTag, null, _loc.Get(_loc.LoadByTag));
     RebuildThumbnailsCommand = new(
       x => _rebuildThumbnails(x, Keyboard.IsShiftOn()),
@@ -113,6 +131,12 @@ public sealed class MediaItemsViewsVM : ObservableObject {
     ViewModifiedCommand = new(_viewModified, Res.IconImageMultiple, _loc.Get(_loc.LoadModified));
     CompareAverageHashCommand = new(_ => _current!.CompareImages(c => c.CompareAverageHash()), () => _current != null, Res.IconCompare, _loc.Get(_loc.CompareAverageHash));
     ComparePHashCommand = new(_ => _current!.CompareImages(c => c.ComparePHash()), () => _current != null, Res.IconCompare, _loc.Get(_loc.ComparePHash));
+    LoadByFolderCommand = new((x, _) => LoadByFolder(x!, false, false, false), x => x != null, null, _loc.Get(_loc.LoadByFolder));
+    LoadByFolderRecursiveCommand = new((x, _) => LoadByFolder(x!, false, false, true), x => x != null, null, _loc.Get(_loc.LoadByFolderRecursive));
+    LoadByFolderAppendCommand = new((x, _) => LoadByFolder(x!, true, false, false), x => x != null, null, _loc.Get(_loc.LoadByFolderAppend));
+    LoadByFolderAppendRecursiveCommand = new((x, _) => LoadByFolder(x!, true, false, true), x => x != null, null, _loc.Get(_loc.LoadByFolderAppendRecursive));
+    LoadByFolderExcludeCommand = new((x, _) => LoadByFolder(x!, false, true, false), x => x != null, null, _loc.Get(_loc.LoadByFolderExclude));
+    LoadByFolderExcludeRecursiveCommand = new((x, _) => LoadByFolder(x!, false, true, true), x => x != null, null, _loc.Get(_loc.LoadByFolderExcludeRecursive));
   }
 
   public void RemoveMediaItems(IList<MediaItemM> items) {
@@ -173,15 +197,14 @@ public sealed class MediaItemsViewsVM : ObservableObject {
   public void UpdateViews(MediaItemM[] mediaItems) =>
     _all.ForEach(x => x.Update(mediaItems));
 
-  public Task LoadByFolder(ITreeItem item) {
+  public Task LoadByFolder(ITreeItem item) =>
+    LoadByFolder(item, Keyboard.IsCtrlOn(), Keyboard.IsAltOn(), Keyboard.IsShiftOn());
+
+  public Task LoadByFolder(ITreeItem item, bool and, bool hide, bool recursive) {
     if (Current?.Import.IsImporting == true) return Task.CompletedTask;
     if (item is FolderM { IsAccessible: false }) return Task.CompletedTask;
-    var and = Keyboard.IsCtrlOn();
-    var hide = Keyboard.IsAltOn();
-    var recursive = Keyboard.IsShiftOn();
     var view = _addViewIfNotActive(and || hide ? null : item.Name);
     item.IsSelected = true;
-
     return view.LoadByFolder(item, and, hide, recursive);
   }
 
@@ -205,7 +228,7 @@ public sealed class MediaItemsViewsVM : ObservableObject {
       };
 
     var view = and ? _addViewIfNotActive(null) : _addView(tabTitle!);
-    return view.LoadByTag(items.ToArray(), and, token);
+    return view.LoadByTag([.. items], and, token);
   }
 
   public void SelectAndScrollToCurrentMediaItem() {
