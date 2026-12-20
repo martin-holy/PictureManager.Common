@@ -10,6 +10,9 @@
 	- [N] VideoItem: Count of selected items over the thumbnail
 	- [N] Person: Count of selected items over the thumbnail
 	- [U] SegmentsViewsVM: Open and AddEmptyView commands moved in the class
+	- [N] MediaItemsViewsVM: Commands to load, append and exclude items
+	- [N] Folder menu: Load, append and exclude recursive
+	- [N] Folder keyword menu: Load, append and exclude recursive
 
 2.37.0:
 	- [U] VideoVM: Get FPS using new VideoMetadata
