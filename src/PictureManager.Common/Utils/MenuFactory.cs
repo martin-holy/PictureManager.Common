@@ -23,6 +23,7 @@ public static class MenuFactory {
     private static readonly Assembly _assembly = typeof(_loc).Assembly;
 
     private const string _prefix = "ContextMenu.";
+    public const string Folder = _prefix + "Folder";
     public const string GeoLocation = _prefix + "GeoLocation";
     public const string MediaItems = _prefix + "MediaItems";
     public const string Segments = _prefix + "Segments";
@@ -30,6 +31,7 @@ public static class MenuFactory {
 
     static _loc() {
       LocalizationManager.Register(_assembly, [
+        (Folder, "Folder"),
         (GeoLocation, "GeoLocation"),
         (MediaItems, "Media Items"),
         (Segments, "Segments"),
@@ -75,8 +77,15 @@ public static class MenuFactory {
     new MenuItem(TreeCategory.ItemRenameCommand, item),
     new MenuItem(TreeCategory.ItemDeleteCommand, item),
     new MenuItemSeparator(),
+    new MenuItem(Res.IconFolder, _loc.Get(_loc.Folder), [
     new MenuItem(FavoriteFolderTreeCategory.AddToFavoritesCommand, item),
     new MenuItem(FolderKeywordTreeCategory.SetAsFolderKeywordCommand, item),
+      new MenuItem(MediaItemsViewsVM.LoadByFolderCommand, item),
+      new MenuItem(MediaItemsViewsVM.LoadByFolderRecursiveCommand, item),
+      new MenuItem(MediaItemsViewsVM.LoadByFolderAppendCommand, item),
+      new MenuItem(MediaItemsViewsVM.LoadByFolderAppendRecursiveCommand, item),
+      new MenuItem(MediaItemsViewsVM.LoadByFolderExcludeCommand, item),
+      new MenuItem(MediaItemsViewsVM.LoadByFolderExcludeRecursiveCommand, item)]),
     new MenuItem(Res.IconLocationCheckin, _loc.Get(_loc.GeoLocation), [
       new MenuItem(CoreVM.GetGeoNamesFromWebCommand, item),
       new MenuItem(CoreVM.ReadGeoLocationFromFilesCommand, item)]),
