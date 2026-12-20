@@ -53,6 +53,7 @@ public static class MenuFactory {
       PersonTreeCategory => _createPersonTreeCategoryMenu(item),
       PersonM => _createPersonTreeMenu(item),
       FolderKeywordTreeCategory => _createFolderKeywordTreeCategoryMenu(item),
+      FolderKeywordM => _createFolderKeywordMenu(item),
       KeywordTreeCategory => _createKeywordTreeCategoryMenu(item),
       KeywordM => _createKeywordTreeMenu(item),
       GeoNameTreeCategory => _createGeoNamesTreeCategoryMenu(item),
@@ -78,8 +79,8 @@ public static class MenuFactory {
     new MenuItem(TreeCategory.ItemDeleteCommand, item),
     new MenuItemSeparator(),
     new MenuItem(Res.IconFolder, _loc.Get(_loc.Folder), [
-    new MenuItem(FavoriteFolderTreeCategory.AddToFavoritesCommand, item),
-    new MenuItem(FolderKeywordTreeCategory.SetAsFolderKeywordCommand, item),
+      new MenuItem(FavoriteFolderTreeCategory.AddToFavoritesCommand, item),
+      new MenuItem(FolderKeywordTreeCategory.SetAsFolderKeywordCommand, item),
       new MenuItem(MediaItemsViewsVM.LoadByFolderCommand, item),
       new MenuItem(MediaItemsViewsVM.LoadByFolderRecursiveCommand, item),
       new MenuItem(MediaItemsViewsVM.LoadByFolderAppendCommand, item),
@@ -130,6 +131,15 @@ public static class MenuFactory {
   // Folder Keywords
   private static IEnumerable<ITreeItem> _createFolderKeywordTreeCategoryMenu(object item) => [
     new MenuItem(FolderKeywordsDialog.OpenCommand, item)];
+
+  // Folder Keyword
+  private static IEnumerable<ITreeItem> _createFolderKeywordMenu(object item) => [
+    new MenuItem(MediaItemsViewsVM.LoadByFolderCommand, item),
+    new MenuItem(MediaItemsViewsVM.LoadByFolderRecursiveCommand, item),
+    new MenuItem(MediaItemsViewsVM.LoadByFolderAppendCommand, item),
+    new MenuItem(MediaItemsViewsVM.LoadByFolderAppendRecursiveCommand, item),
+    new MenuItem(MediaItemsViewsVM.LoadByFolderExcludeCommand, item),
+    new MenuItem(MediaItemsViewsVM.LoadByFolderExcludeRecursiveCommand, item)];
 
   // Keyword TreeCategory
   private static IEnumerable<ITreeItem> _createKeywordTreeCategoryMenu(object item) => [
