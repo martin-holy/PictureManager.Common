@@ -25,7 +25,7 @@ public sealed class SegmentsViewVM : SegmentCollectionView {
   }
 
   public void ReloadPeople() {
-    CvPeople.Reload(Root.Source.GetPeople().ToList(), GroupMode.GroupByRecursive, null, true, true);
+    CvPeople.Reload([.. Root.Source.GetPeople()], GroupMode.GroupByRecursive, null, true, true);
   }
 
   private SegmentM[]? _getOneOrSelected(SegmentM? one) {
