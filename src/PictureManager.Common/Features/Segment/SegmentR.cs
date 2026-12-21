@@ -53,7 +53,7 @@ public sealed class SegmentR : Repository<SegmentM> {
   }
 
   public void RemoveKeyword(KeywordM keyword) =>
-    ToggleKeyword(All.Where(x => x.Keywords?.Contains(keyword) == true).ToArray(), keyword);
+    ToggleKeyword([.. All.Where(x => x.Keywords?.Contains(keyword) == true)], keyword);
 
   public void ToggleKeyword(SegmentM[] segments, KeywordM keyword) =>
     keyword.Toggle(segments, _ => IsModified = true, () => _raiseSegmentsKeywordsChanged(segments));
