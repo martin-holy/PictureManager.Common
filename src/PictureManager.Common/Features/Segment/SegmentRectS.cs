@@ -207,7 +207,7 @@ public sealed class SegmentRectS(SegmentS segmentS) : ObservableObject {
     if (Current == null) return;
 
     if (_isCurrentModified) {
-      segmentS.DeleteCache(Current.Segment);
+      Current.Segment.DeleteCache();
       segmentS.Repo.IsModified = true;
       _isCurrentModified = false;
       _isNew = false;

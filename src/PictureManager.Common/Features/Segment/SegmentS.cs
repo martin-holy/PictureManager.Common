@@ -8,7 +8,6 @@ using System.Threading.Tasks;
 using PictureManager.Common.Features.MediaItem;
 using PictureManager.Common.Features.MediaItem.Video;
 using PictureManager.Common.Features.Person;
-using System.IO;
 
 namespace PictureManager.Common.Features.Segment;
 
@@ -43,7 +42,7 @@ public sealed class SegmentS : ObservableObject {
     one == null
       ? null
       : Selected.Items.Contains(one)
-        ? Selected.Items.ToArray()
+        ? [.. Selected.Items]
         : [one];
 
   /// <summary>
@@ -58,11 +57,11 @@ public sealed class SegmentS : ObservableObject {
       .ToArray();
     var people = segments
       .GetPeople()
-      .Concat(new[] { person })
+      .Concat([person])
       .Distinct()
       .ToArray();
 
-    Core.S.Person.MergePeople(person, unknownPeople.ToArray());
+    Core.S.Person.MergePeople(person, [.. unknownPeople]);
     Repo.ChangePerson(person, segments, people);
   }
 
@@ -79,7 +78,7 @@ public sealed class SegmentS : ObservableObject {
     }
     else if (people.Length == 1) {
       newPerson = people[0];
-      toUpdate = items.Where(x => x.Person == null).ToArray();
+      toUpdate = [.. items.Where(x => x.Person == null)];
     }
     else {
       if (await MergePeopleDialog.Open(Core.S.Person, this, people) is not var (newP, toU)) return;
@@ -88,7 +87,7 @@ public sealed class SegmentS : ObservableObject {
     }
 
     Core.S.Person.Selected.DeselectAll();
-    var affectedPeople = people.Concat(new[] { newPerson }).Distinct().ToArray();
+    var affectedPeople = people.Concat([newPerson]).Distinct().ToArray();
     Repo.ChangePerson(newPerson, toUpdate, affectedPeople);
   }
 
@@ -123,14 +122,6 @@ public sealed class SegmentS : ObservableObject {
         .OrderBy(x => x.Folder.FullPath)
         .ThenBy(x => x.FileName);
 
-    return new[] { segment.MediaItem };
-  }
-
-  public void DeleteCache(SegmentM segment) {
-    var filePathCache = segment.FilePathCache;
-    if (File.Exists(filePathCache)) {
-      File.Delete(filePathCache);
-      segment.OnPropertyChanged(nameof(SegmentM.FilePathCache));
-    }
+    return [segment.MediaItem];
   }
 }

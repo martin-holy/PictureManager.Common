@@ -10,6 +10,7 @@ using PictureManager.Common.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 
 namespace PictureManager.Common.Features.Segment;
@@ -69,7 +70,7 @@ public sealed class SegmentM : ObservableObject, IEquatable<SegmentM>, ISelectab
   #endregion DB Properties
 
   public bool IsSelected { get => _isSelected; set { _isSelected = value; OnPropertyChanged(); } }
-  public string FileNameCache => $"segment_{GetHashCode().ToString()}.jpg";
+  public string FileNameCache => $"segment_{GetHashCode()}.jpg";
   public string FilePathCache => IOExtensions.PathCombine(MediaItem.Folder.FullPathCache, FileNameCache);
 
   public SegmentM(int id, double x, double y, double size, MediaItemM mediaItem) {
@@ -98,6 +99,14 @@ public sealed class SegmentM : ObservableObject, IEquatable<SegmentM>, ISelectab
       Math.Round(Y / MediaItem.Height, 6).ToString(CultureInfo.InvariantCulture),
       Math.Round(Size / MediaItem.Width, 6).ToString(CultureInfo.InvariantCulture),
       Math.Round(Size / MediaItem.Height, 6).ToString(CultureInfo.InvariantCulture));
+
+  public void DeleteCache() {
+    var filePathCache = FilePathCache;
+    if (File.Exists(filePathCache)) {
+      File.Delete(filePathCache);
+      OnPropertyChanged(nameof(FilePathCache));
+    }
+  }
 }
 
 public static class SegmentExtensions {
