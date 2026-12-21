@@ -92,7 +92,7 @@ public sealed class SegmentsViewsVM : ObservableObject {
     SegmentM[] newSelected = [];
 
     if (_current != null) {
-      oldSelected = _current.Root.Source.Where(x => x.IsSelected).ToArray();
+      oldSelected = [.. _current.Root.Source.Where(x => x.IsSelected)];
 
       if (_views.ContainsKey(_current))
         _views[_current] = oldSelected;
