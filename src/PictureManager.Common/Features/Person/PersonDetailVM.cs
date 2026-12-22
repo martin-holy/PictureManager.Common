@@ -80,7 +80,7 @@ public sealed class PersonDetailVM : ObservableObject {
       return;
     }
 
-    _reloadAllSegments(_segmentS.Repo.GetBy(PersonM).ToList());
+    _reloadAllSegments([.. _segmentS.Repo.GetBy(PersonM)]);
     _reloadTopSegments();
 
     _topSegmentsBind = PersonM.Bind<PersonM, ExtObservableCollection<SegmentM>>(
@@ -117,7 +117,7 @@ public sealed class PersonDetailVM : ObservableObject {
     TopSegments.Reload(
       PersonM!.TopSegments == null
         ? []
-        : PersonM.TopSegments.ToList(),
+        : [.. PersonM.TopSegments],
       GroupMode.GroupBy, null, true, false);
   }
 
@@ -135,7 +135,7 @@ public sealed class PersonDetailVM : ObservableObject {
       ? items
       : PersonM.TopSegments == null
         ? []
-        : items.Where(PersonM.TopSegments.Contains).ToArray();
+        : [.. items.Where(PersonM.TopSegments.Contains)];
 
     if (remove) TopSegments.Remove(items); else TopSegments.Insert(items);
   }
