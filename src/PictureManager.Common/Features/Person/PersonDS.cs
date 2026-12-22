@@ -105,7 +105,7 @@ public sealed class PersonDS : CsvTreeDataSource<PersonM, PersonR, PersonLinkInf
   // the sort order for not available will be lost so take available first
   private string _topSegmentsToCsv(PersonM person) =>
     _notAvailableTopSegments.TryGetValue(person, out var ts)
-      ? (person.TopSegments.ToHashCodes() ?? Array.Empty<int>()).Concat(ts).ToCsv()
+      ? (person.TopSegments.ToHashCodes() ?? []).Concat(ts).ToCsv()
       : person.TopSegments.ToHashCodes().ToCsv();
 
   private PersonM _getNotFoundRecord(int notFoundId) {
