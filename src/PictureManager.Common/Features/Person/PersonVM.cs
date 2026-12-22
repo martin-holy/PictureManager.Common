@@ -58,10 +58,10 @@ public sealed class PersonVM {
   }
 
   private Task _loadBy(CategoryGroupM cg) =>
-    _coreVM.MainWindow.ToolsTabs.OpenPeopleTab(cg.Items.OfType<PersonM>().ToArray());
+    _coreVM.MainWindow.ToolsTabs.OpenPeopleTab([.. cg.Items.OfType<PersonM>()]);
 
   private Task _loadBy(KeywordM k) =>
-    _coreVM.MainWindow.ToolsTabs.OpenPeopleTab(_r.GetBy(k, Keyboard.IsShiftOn()).ToArray());
+    _coreVM.MainWindow.ToolsTabs.OpenPeopleTab([.. _r.GetBy(k, Keyboard.IsShiftOn())]);
 
   public static void SetPersonUiSize(double scale) {
     PersonTileSegmentWidth = SegmentVM.SegmentUiSize + 2;
