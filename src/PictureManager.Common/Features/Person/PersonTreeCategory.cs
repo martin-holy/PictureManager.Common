@@ -67,5 +67,5 @@ public sealed class PersonTreeCategory : TreeCategory<PersonM, CategoryGroupM> {
     Core.S.Person.Selected.Items.Where(x => !ReferenceEquals(x.Parent, group));
 
   public override bool GroupAnyItemsToMove(ITreeGroup group) =>
-    Core.S.Person.Selected.Items.Where(x => !ReferenceEquals(x.Parent, group)).Any();
+    Core.S.Person.Selected.Items.Any(x => !ReferenceEquals(x.Parent, group));
 }
