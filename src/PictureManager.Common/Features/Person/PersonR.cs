@@ -44,7 +44,7 @@ public sealed class PersonR : TreeRepository<PersonM> {
     TreeItemCreate(new(GetNextId(), name) { Parent = parent });
 
   public PersonM ItemCreateUnknown() {
-    var id = SimpleDB.GetNextRecycledId(All.Select(x => x.Id).ToHashSet()) ?? GetNextId();
+    var id = SimpleDB.GetNextRecycledId([.. All.Select(x => x.Id)]) ?? GetNextId();
 
     return TreeItemCreate(new(id, $"{UnknownPersonNamePrefix}{id}") {
       Parent = Tree.UnknownGroup,
@@ -91,7 +91,7 @@ public sealed class PersonR : TreeRepository<PersonM> {
     // delete unknown people without segments
     var toDelete = person == null
       ? people
-      : people.Where(x => !ReferenceEquals(x, person)).ToArray();
+      : [.. people.Where(x => !ReferenceEquals(x, person))];
 
     // WARNING Segments.All contains only segments from available drives!
     // When the drive is mounted, not found people will be recreated.
@@ -101,7 +101,7 @@ public sealed class PersonR : TreeRepository<PersonM> {
   }
 
   public void RemoveKeyword(KeywordM keyword) =>
-    ToggleKeyword(All.Where(x => x.Keywords?.Contains(keyword) == true).ToArray(), keyword);
+    ToggleKeyword([.. All.Where(x => x.Keywords?.Contains(keyword) == true)], keyword);
 
   public void ToggleKeyword(PersonM[] people, KeywordM keyword) =>
     keyword.Toggle(people, _ => IsModified = true, () => PersonsKeywordsChangedEvent(this, people));
