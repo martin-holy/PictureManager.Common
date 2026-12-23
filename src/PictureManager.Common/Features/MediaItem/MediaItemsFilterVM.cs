@@ -145,7 +145,7 @@ public sealed class MediaItemsFilterVM : ObservableObject, ICollectionViewFilter
 
     //Ratings
     var chosenRatings = FilterOr.OfType<RatingM>().Select(x => x.Value).ToArray();
-    if (chosenRatings.Any() && !chosenRatings.Contains(mi.Rating)) return false;
+    if (chosenRatings.Length != 0 && !chosenRatings.Contains(mi.Rating)) return false;
 
     // MediaItemSizes
     if (!Width.IsFullRange && !Width.Fits(mi.Width)
@@ -163,17 +163,17 @@ public sealed class MediaItemsFilterVM : ObservableObject, ICollectionViewFilter
 
   private bool _filter<T>(T[] miI) where T : class {
     var notI = FilterNot.OfType<T>().ToArray();
-    if (notI.Any() && miI.Any() && notI.Any(fx => miI.Any(x => ReferenceEquals(x, fx)))) return false;
+    if (notI.Length != 0 && miI.Length != 0 && notI.Any(fx => miI.Any(x => ReferenceEquals(x, fx)))) return false;
     var andI = FilterAnd.OfType<T>().ToArray();
-    if (andI.Any() && (!miI.Any() || !andI.All(fx => miI.Any(x => ReferenceEquals(x, fx))))) return false;
+    if (andI.Length != 0 && (miI.Length == 0 || !andI.All(fx => miI.Any(x => ReferenceEquals(x, fx))))) return false;
     var orI = FilterOr.OfType<T>().ToArray();
-    if (orI.Any() && (!miI.Any() || !orI.Any(fx => miI.Any(x => ReferenceEquals(x, fx))))) return false;
+    if (orI.Length != 0 && (miI.Length == 0 || !orI.Any(fx => miI.Any(x => ReferenceEquals(x, fx))))) return false;
 
     return true;
   }
 
   public void UpdateSizeRanges(IList<MediaItemM> limit) {
-    var zeroItems = !limit.Any();
+    var zeroItems = limit.Count == 0;
 
     if (zeroItems) {
       Size.Zero();
