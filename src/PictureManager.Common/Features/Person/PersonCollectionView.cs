@@ -63,9 +63,10 @@ public class PersonCollectionView : CollectionView<PersonM> {
 
   public override IEnumerable<GroupByItem<PersonM>> GetGroupByItems(IEnumerable<PersonM> source) {
     var src = source.ToArray();
-    var top = new List<GroupByItem<PersonM>>();
-    top.Add(GroupByItems.GetPeopleGroupsInGroup(src));
-    top.Add(GroupByItems.GetKeywordsInGroup(src));
+    var top = new List<GroupByItem<PersonM>> {
+      GroupByItems.GetPeopleGroupsInGroup(src),
+      GroupByItems.GetKeywordsInGroup(src)
+    };
     top.AddRange(GroupByItems.GetFolders(src));
 
     return top;
