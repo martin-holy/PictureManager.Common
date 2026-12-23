@@ -161,7 +161,7 @@ public sealed class MediaItemVM : ObservableObject {
     Views.CurrentViewSelectionChangedEvent += (_, _) => _updateCommands();
   }
 
-  private void _updateCommands() {
+  private static void _updateCommands() {
     CommentCommand.RaiseCanExecuteChanged();
     DeleteCommand.RaiseCanExecuteChanged();
     RenameCommand.RaiseCanExecuteChanged();
@@ -201,8 +201,8 @@ public sealed class MediaItemVM : ObservableObject {
     if (result < 1) return;
 
     var items = result switch {
-      1 => Core.S.Person.Selected.Items.ToArray(),
-      2 => Core.S.Segment.Selected.Items.ToArray(),
+      1 => [.. Core.S.Person.Selected.Items],
+      2 => [.. Core.S.Segment.Selected.Items],
       _ => Array.Empty<object>()
     };
 
@@ -219,10 +219,10 @@ public sealed class MediaItemVM : ObservableObject {
   private bool _canViewSelected() =>
     Views.Current?.Selected.Items.Count > 1;
 
-  private Task _copySelectedToFolder(FolderM? folder, CancellationToken token) =>
+  private Task<bool> _copySelectedToFolder(FolderM? folder, CancellationToken token) =>
     CopyMoveSelectedToFolder(folder, true);
 
-  private Task _moveSelectedToFolder(FolderM? folder, CancellationToken token) =>
+  private Task<bool> _moveSelectedToFolder(FolderM? folder, CancellationToken token) =>
     CopyMoveSelectedToFolder(folder, false);
 
   private bool _canCopyMoveSelectedToFolder(FolderM? folder) =>
@@ -268,7 +268,7 @@ public sealed class MediaItemVM : ObservableObject {
       answer => {
         var newFileName = answer + ext;
 
-        if (Path.GetInvalidFileNameChars().Any(x => newFileName.IndexOf(x) != -1))
+        if (Path.GetInvalidFileNameChars().Any(x => newFileName.Contains(x)))
           return _loc.Get(_loc.RenameErrInvalidCharacters);
 
         if (File.Exists(IOExtensions.PathCombine(current.Folder.FullPath, newFileName)))
