@@ -63,8 +63,8 @@ public sealed class MergePeopleDialog : Dialog {
   }
 
   private async Task<(PersonM, SegmentM[])?> _open(PersonS personS, SegmentS segmentS, PersonM[] people) {
-    _people = PeopleView.Sort(people.ToList());
-    _unknownSelected = segmentS.Selected.Items.Where(x => x.Person == null).ToArray();
+    _people = PeopleView.Sort([.. people]);
+    _unknownSelected = [.. segmentS.Selected.Items.Where(x => x.Person == null)];
     personS.Selected.Select(_people[0]);
     _setPerson(_people[0]);
     PeopleView.Reload(_people, GroupMode.ThenByRecursive, null, true, true);
@@ -74,7 +74,7 @@ public sealed class MergePeopleDialog : Dialog {
       return null;
     }
 
-    personS.MergePeople(Person, people.Where(x => !ReferenceEquals(x, Person)).ToArray());
+    personS.MergePeople(Person, [.. people.Where(x => !ReferenceEquals(x, Person))]);
     _clear();
 
     return new ValueTuple<PersonM, SegmentM[]>(Person, _segmentsToUpdate);
@@ -91,10 +91,9 @@ public sealed class MergePeopleDialog : Dialog {
 
   private SegmentM[] _getSegmentsToUpdate(PersonM person, IEnumerable<PersonM> people) {
     var oldPeople = people.Where(x => !ReferenceEquals(x, person)).ToHashSet();
-    return _segmentS.Repo.All
-      .Where(x => x.Person != null && oldPeople.Contains(x.Person))
-      .Concat(_unknownSelected)
-      .ToArray();
+    return [
+      .. _segmentS.Repo.All.Where(x => x.Person != null && oldPeople.Contains(x.Person)),
+      .. _unknownSelected];
   }
 
   private void _clear() {
