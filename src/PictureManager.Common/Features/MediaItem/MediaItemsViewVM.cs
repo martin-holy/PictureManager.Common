@@ -91,7 +91,7 @@ public class MediaItemsViewVM : MediaItemCollectionView {
     Selected.DeselectAll();
 
     if (LastSelectedRow?.Parent is not CollectionViewGroup<MediaItemM> group) return;
-    Core.VM.OpenMediaItems(group.Source.ToList(), item);
+    Core.VM.OpenMediaItems([.. group.Source], item);
   }
 
   protected override void _onItemSelected(SelectionEventArgs<MediaItemM> e) {
@@ -99,7 +99,7 @@ public class MediaItemsViewVM : MediaItemCollectionView {
     Core.VM.MediaItem.Current = Selected.Items.Contains(e.Item) ? e.Item : null;
   }
 
-  private object? _canDrag(object source) {
+  private string[]? _canDrag(object source) {
     if (source is not MediaItemM) return null;
     var data = Selected.Items.OfType<RealMediaItemM>().Select(p => p.FilePath).ToArray();
     return data.Length == 0 ? null : data;
@@ -127,12 +127,12 @@ public class MediaItemsViewVM : MediaItemCollectionView {
         Selected.Items.Remove(item);
     }
 
-    Remove(items.ToArray());
+    Remove([.. items]);
     _selectionChanged();
   }
 
   public List<MediaItemM> GetSelectedOrAll() =>
-    Selected.Items.Count == 0 ? Root.Source : Selected.Items.ToList();
+    Selected.Items.Count == 0 ? Root.Source : [.. Selected.Items];
 
   private MediaItemM? _getItemToScrollTo() =>
     Core.VM.MediaItem.Current is { } current && Root.Source.Contains(current)
@@ -178,7 +178,7 @@ public class MediaItemsViewVM : MediaItemCollectionView {
       }
 
       // remove MediaItems deleted outside of this application
-      Core.R.MediaItem.ItemsDelete(mediaItems.Values.Cast<MediaItemM>().ToArray());
+      Core.R.MediaItem.ItemsDelete([.. mediaItems.Values.Cast<MediaItemM>()]);
 
       toProcess.AddRange(folder.MediaItems);
     }
@@ -188,7 +188,7 @@ public class MediaItemsViewVM : MediaItemCollectionView {
     var items = toProcess.Except(notImported).Where(Core.S.Viewer.CanViewerSee).ToArray();
     _load(items, and, hide);
     IsLoading = false;
-    Filter.UpdateSizeRanges(GetUnfilteredItems().ToArray());
+    Filter.UpdateSizeRanges([.. GetUnfilteredItems()]);
     _openItemIfInViewMode();
   }
 
@@ -197,7 +197,7 @@ public class MediaItemsViewVM : MediaItemCollectionView {
     items = await MediaItemS.FilterByViewer(items, Core.S.Viewer, token);
     _load(items, and, false);
     IsLoading = false;
-    Filter.UpdateSizeRanges(GetUnfilteredItems().ToArray());
+    Filter.UpdateSizeRanges([.. GetUnfilteredItems()]);
     _openItemIfInViewMode();
   }
 
@@ -253,7 +253,7 @@ public class MediaItemsViewVM : MediaItemCollectionView {
 
   public async Task CompareImages(Func<ImageComparerVM, Task<List<MediaItemM>>> method) {
     if (ImageComparer == null) {
-      ImageComparer = new(Root.Source.ToArray());
+      ImageComparer = new([.. Root.Source]);
       OnPropertyChanged(nameof(ImageComparer));
     }
 
