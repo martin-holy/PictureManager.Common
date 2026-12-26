@@ -140,7 +140,7 @@ public sealed class ImageResizeDialog : ParallelProgressDialog<ImageM> {
       return map;
     }
 
-    var commonRoot = _getCommonRoot(files.Select(x => x.FilePath).ToArray());
+    var commonRoot = _getCommonRoot([.. files.Select(x => x.FilePath)]);
     foreach (var file in files) {
       var relative = Path.GetRelativePath(commonRoot, file.FilePath);
       map[file] = Path.Combine(destinationRoot, relative);
