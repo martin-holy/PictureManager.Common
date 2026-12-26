@@ -44,9 +44,9 @@ public sealed class KeywordTreeCategory : TreeCategory<KeywordM, CategoryGroupM>
   protected override void _onItemSelected(object o) =>
     _ = Core.VM.ToggleDialog.Toggle(o as KeywordM);
 
-  public override bool CanDrop(object? src, ITreeItem? dest) =>
-    base.CanDrop(src, dest) && src is ITreeItem srcItem &&
-    (!(dest is ITreeGroup ? dest : dest!.Parent!).Items
+  public override bool CanDrop(object? src, ITreeItem? dst) =>
+    base.CanDrop(src, dst) && src is ITreeItem srcItem &&
+    (!(dst is ITreeGroup ? dst : dst!.Parent!).Items
        .Any(x => x.Name.Equals(srcItem.Name, StringComparison.OrdinalIgnoreCase)) ||
-     (dest is not ITreeGroup && ReferenceEquals(srcItem.Parent, dest.Parent)));
+     (dst is not ITreeGroup && ReferenceEquals(srcItem.Parent, dst.Parent)));
 }
