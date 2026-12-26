@@ -8,17 +8,17 @@ using System.Threading.Tasks;
 namespace PictureManager.Common.Features.MediaItem.Image;
 
 public sealed class ImageComparerVM(MediaItemM[] items) : ObservableObject {
-  private readonly Dictionary<object, long> _avgHashes = new();
-  private readonly Dictionary<object, long> _pHashes = new();
+  private readonly Dictionary<object, long> _avgHashes = [];
+  private readonly Dictionary<object, long> _pHashes = [];
   private int _diff;
 
   public int Diff { get => _diff; set { _diff = value; OnPropertyChanged(); } }
 
   public async Task<List<MediaItemM>> CompareAverageHash() =>
-    (await _getSimilar(items, Diff, _avgHashes, ImagingU.GetBitmapAvgHash)).Cast<MediaItemM>().ToList();
+    [.. (await _getSimilar(items, Diff, _avgHashes, ImagingU.GetBitmapAvgHash)).Cast<MediaItemM>()];
 
   public async Task<List<MediaItemM>> ComparePHash() =>
-    (await _getSimilar(items, Diff, _pHashes, ImagingU.GetBitmapPerceptualHash)).Cast<MediaItemM>().ToList();
+    [.. (await _getSimilar(items, Diff, _pHashes, ImagingU.GetBitmapPerceptualHash)).Cast<MediaItemM>()];
 
   private static async Task<List<object>> _getSimilar(MediaItemM[] items, int limit, Dictionary<object, long> hashes, ImagingU.ImageHashFunc hashMethod) {
     // get hashes
