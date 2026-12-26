@@ -44,8 +44,8 @@ public sealed class MediaItemFullVM : ObservableObject, IDisposable {
 
   private void _updateSize(MediaItemM? mi) {
     if (mi == null) return;
-    var size = mi.GetRotatedSize();
-    ZoomAndPan.SetContentSize(size.width, size.height);
+    var (width, height) = mi.GetRotatedSize();
+    ZoomAndPan.SetContentSize(width, height);
   }
 
   public void Dispose() {
