@@ -50,7 +50,7 @@ public class MediaItemMetadata(RealMediaItemM mediaItem) {
       var person = string.IsNullOrEmpty(psk.Item1) ? null : Core.R.Person.GetPerson(psk.Item1, true);
 
       // segments
-      if (!psk.Item2.Any()) {
+      if (psk.Item2.Count == 0) {
         if (person != null) MediaItem.People.Add(person);
         continue;
       }
@@ -82,7 +82,7 @@ public class MediaItemMetadata(RealMediaItemM mediaItem) {
 
   private static SegmentM _recycleSegment(int x, int y, int s, MediaItemM mi, PersonM? person, ref List<SegmentM>? bin) {
     SegmentM segment;
-    if (bin?.Any() == true) {
+    if (bin?.Count > 0) {
       segment = bin[^1];
       bin.RemoveAt(bin.Count - 1);
       segment.Size = 0; // not to trigger bound checks on X and Y
