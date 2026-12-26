@@ -64,12 +64,12 @@ public sealed class MediaItemS(MediaItemR r, ImageR imageR, VideoR videoR) : Obs
 
   public bool Exists(MediaItemM? mi) {
     if (mi == null || File.Exists(mi.FilePath)) return true;
-    r.ItemsDelete(new[] { mi });
+    r.ItemsDelete([mi]);
     return false;
   }
 
   public void OnMetadataReloaded(RealMediaItemM[] items) {
-    r.RaiseMetadataChanged(items.Cast<MediaItemM>().ToArray());
+    r.RaiseMetadataChanged([.. items.Cast<MediaItemM>()]);
     r.RaiseOrientationChanged(items);
   }
 
@@ -96,7 +96,7 @@ public sealed class MediaItemS(MediaItemR r, ImageR imageR, VideoR videoR) : Obs
 
   public async Task<MediaItemM?> GetMediaItem(FolderM folder, string fileName) {
     var mi = folder.MediaItems.SingleOrDefault(x => x.FileName.Equals(fileName, StringComparison.Ordinal));
-    return mi != null ? mi : await CopyMoveU.CreateMediaItemAndReadMetadata(folder, fileName);
+    return mi ?? await CopyMoveU.CreateMediaItemAndReadMetadata(folder, fileName);
   }
 
   public static void CreateImageThumbnail(MediaItemM mi) =>
