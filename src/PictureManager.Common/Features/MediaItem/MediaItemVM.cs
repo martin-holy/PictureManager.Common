@@ -201,8 +201,8 @@ public sealed class MediaItemVM : ObservableObject {
     if (result < 1) return;
 
     var items = result switch {
-      1 => [.. Core.S.Person.Selected.Items],
-      2 => [.. Core.S.Segment.Selected.Items],
+      1 => Core.S.Person.Selected.Items.ToArray(),
+      2 => Core.S.Segment.Selected.Items.ToArray(),
       _ => Array.Empty<object>()
     };
 
