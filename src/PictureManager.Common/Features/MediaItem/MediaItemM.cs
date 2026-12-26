@@ -91,7 +91,7 @@ public abstract class MediaItemM(int id) : ObservableObject, ISelectable, IEquat
     if (GeoLocation?.GeoName != null)
       InfoBoxThumb.Add(GeoLocation.GeoName.Name);
 
-    InfoBoxThumb.AddItems(DisplayPeople.EmptyIfNull().Select(x => x.Name).ToArray(), null);
+    InfoBoxThumb.AddItems([.. DisplayPeople.EmptyIfNull().Select(x => x.Name)], null);
     InfoBoxThumb.AddItems(DisplayKeywords, null);
 
     if (!string.IsNullOrEmpty(Comment))
@@ -109,8 +109,8 @@ public abstract class MediaItemM(int id) : ObservableObject, ISelectable, IEquat
     if (!reload && ThumbWidth != 0 && ThumbHeight != 0) return;
     if (Width == 0 || Height == 0) return;
 
-    var size = GetRotatedSize();
-    ImagingU.GetThumbSize(size.width, size.height, Core.Settings.MediaItem.ThumbSize, out var w, out var h);
+    var (width, height) = GetRotatedSize();
+    ImagingU.GetThumbSize(width, height, Core.Settings.MediaItem.ThumbSize, out var w, out var h);
 
     ThumbWidth = w;
     ThumbHeight = h;
