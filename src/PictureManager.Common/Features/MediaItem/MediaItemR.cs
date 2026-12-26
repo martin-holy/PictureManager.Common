@@ -74,7 +74,7 @@ public sealed class MediaItemR : Repository<MediaItemM> {
     _raiseItemsDeleted(items);
 
   private void _onMediaItemsDeleted<T>(object? sender, IList<T> items) where T : MediaItemM =>
-    _onItemsDeleted(this, items.Cast<MediaItemM>().ToArray());
+    _onItemsDeleted(this, [.. items.Cast<MediaItemM>()]);
 
   public void OnItemDeletedCommon(MediaItemM item) {
     item.People = null;
@@ -156,15 +156,15 @@ public sealed class MediaItemR : Repository<MediaItemM> {
 
   public override void ItemsDelete(IList<MediaItemM>? items) {
     if (items == null || items.Count == 0) return;
-    _coreR.Image.ItemsDelete(items.OfType<ImageM>().ToArray());
-    _coreR.Video.ItemsDelete(items.OfType<VideoM>().ToArray());
-    _coreR.VideoClip.ItemsDelete(items.OfType<VideoClipM>().ToArray());
-    _coreR.VideoImage.ItemsDelete(items.OfType<VideoImageM>().ToArray());
+    _coreR.Image.ItemsDelete([.. items.OfType<ImageM>()]);
+    _coreR.Video.ItemsDelete([.. items.OfType<VideoM>()]);
+    _coreR.VideoClip.ItemsDelete([.. items.OfType<VideoClipM>()]);
+    _coreR.VideoImage.ItemsDelete([.. items.OfType<VideoImageM>()]);
   }
 
   public void ItemsDeleteFromDrive(IList<MediaItemM> items) {
     try {
-      CoreR.FileOperationDelete(items.OfType<RealMediaItemM>().Select(x => x.FilePath).Where(File.Exists).ToList(), true, false);
+      CoreR.FileOperationDelete([.. items.OfType<RealMediaItemM>().Select(x => x.FilePath).Where(File.Exists)], true, false);
       items.Select(x => x.FilePathCache).Where(File.Exists).ToList().ForEach(File.Delete);
     }
     catch (Exception ex) {
@@ -184,7 +184,7 @@ public sealed class MediaItemR : Repository<MediaItemM> {
       .Concat(_coreR.Video.All.Where(x => x.IsOnlyInDb));
 
   private void _modify(IEnumerable<MediaItemM> items) =>
-    _changeMetadata(items.ToArray(), null);
+    _changeMetadata([.. items], null);
 
   public void ModifyIfContains(GeoLocationM gl) =>
     _modify(GetAll(x => ReferenceEquals(x.GeoLocation, gl)));
@@ -199,10 +199,10 @@ public sealed class MediaItemR : Repository<MediaItemM> {
     _modify(segments.GetMediaItems());
 
   public void RemovePerson(PersonM person) =>
-    TogglePerson(GetAll(mi => mi.People?.Contains(person) == true).ToArray(), person);
+    TogglePerson([.. GetAll(mi => mi.People?.Contains(person) == true)], person);
 
   public void TogglePerson(SegmentM[] segments) =>
-    _changeMetadata(segments.GetMediaItems().ToArray(), mi => {
+    _changeMetadata([.. segments.GetMediaItems()], mi => {
       if (mi.People == null) return;
       foreach (var p in mi.Segments!.GetPeople().Intersect(mi.People).ToArray())
         mi.People = mi.People.Toggle(p, true);
@@ -212,7 +212,7 @@ public sealed class MediaItemR : Repository<MediaItemM> {
     _changeMetadata(items, mi => mi.People = mi.People.Toggle(person, true));
 
   public void RemoveKeyword(KeywordM keyword) =>
-    ToggleKeyword(GetAll(mi => mi.Keywords?.Contains(keyword) == true).ToArray(), keyword);
+    ToggleKeyword([.. GetAll(mi => mi.Keywords?.Contains(keyword) == true)], keyword);
 
   public void ToggleKeyword(MediaItemM[] items, KeywordM keyword) =>
     keyword.Toggle(items, Modify, () => RaiseMetadataChanged(items));
@@ -240,7 +240,7 @@ public sealed class MediaItemR : Repository<MediaItemM> {
       Modify(miSeg.Key);
     }
 
-    RaiseMetadataChanged(segments.GetMediaItems().ToArray());
+    RaiseMetadataChanged([.. segments.GetMediaItems()]);
   }
 
   public void SetGeoName(MediaItemM[] items, GeoNameM geoName) =>
@@ -259,7 +259,7 @@ public sealed class MediaItemR : Repository<MediaItemM> {
       SegmentM[] segments => GetItems(segments),
       KeywordM keyword => GetItems(keyword, recursive),
       GeoNameM geoName => GetItems(geoName, recursive),
-      _ => Array.Empty<MediaItemM>()
+      _ => []
     };
 
   public IEnumerable<MediaItemM> GetItems(KeywordM keyword, bool recursive) {
