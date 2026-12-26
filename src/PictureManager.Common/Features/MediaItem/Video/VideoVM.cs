@@ -87,21 +87,21 @@ public sealed class VideoVM : ObservableObject {
         sortSource = false;
       }
       else*/
-        items = Current.GetVideoItems().ToList();
+      items = [.. Current.GetVideoItems()];
     }
 
     var groupByItems = new[] { GroupByItems.GetKeywordsInGroup(items) };
     CurrentVideoItems.Reload(items, GroupMode.ThenByRecursive, groupByItems, true, sortSource);
   }
 
-  private IVideoClip? _getNewClip(int timeStart) =>
+  private VideoClipM? _getNewClip(int timeStart) =>
     Current == null ? null : Core.R.VideoClip.CustomItemCreate(Current, timeStart);
 
-  private IVideoImage? _getNewImage(int timeStart) =>
+  private VideoImageM? _getNewImage(int timeStart) =>
     Current == null ? null : Core.R.VideoImage.CustomItemCreate(Current, timeStart);
 
   private async void _onItemDelete() {
-    if (await Core.VM.MediaItem.Delete(CurrentVideoItems.Selected.Items.Cast<MediaItemM>().ToArray()))
+    if (await Core.VM.MediaItem.Delete([.. CurrentVideoItems.Selected.Items.Cast<MediaItemM>()]))
       MediaPlayer.SetCurrent(null);
   }
 
