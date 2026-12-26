@@ -22,5 +22,5 @@ public sealed class VideoClipM : VideoItemM, IVideoClip {
   }
 
   public override string FileNameCache(string fileName) =>
-    $"{fileName[..fileName.LastIndexOf('.')]}_clip_{GetHashCode().ToString()}.jpg";
+    $"{fileName[..fileName.LastIndexOf('.')]}_clip_{GetHashCode()}.jpg";
 }
