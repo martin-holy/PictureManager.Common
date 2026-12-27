@@ -56,11 +56,11 @@ public sealed class FolderTreeCategory : TreeCategory<FolderM> {
     LocalizationManager.LanguageChanged += _localize;
   }
 
-  public override bool CanDrop(object? src, ITreeItem? dest) {
+  public override bool CanDrop(object? src, ITreeItem? dst) {
     switch (src) {
       case FolderM srcData: {
         // Folder
-        if (dest is FolderM destData
+        if (dst is FolderM destData
             && !destData.HasThisParent(srcData)
             && !ReferenceEquals(srcData, destData)
             && destData.IsAccessible
@@ -79,7 +79,7 @@ public sealed class FolderTreeCategory : TreeCategory<FolderM> {
           .ToArray();
 
         if (selected.SequenceEqual(dragged.OrderBy(x => x))
-            && dest is FolderM { IsAccessible: true })
+            && dst is FolderM { IsAccessible: true })
           return true;
 
         break;
@@ -89,15 +89,15 @@ public sealed class FolderTreeCategory : TreeCategory<FolderM> {
     return false;
   }
 
-  public override async Task OnDrop(object src, ITreeItem dest, bool aboveDest, bool copy) {
-    if (dest is not FolderM destFolder) return;
+  public override async Task OnDrop(object src, ITreeItem dst, bool aboveDst, bool copy) {
+    if (dst is not FolderM destFolder) return;
     var mode = copy ? FileOperationMode.Copy : FileOperationMode.Move;
 
     switch (src) {
       case FolderM srcData: // Folder
         if (await Dialog.ShowAsync(new MessageDialog(
             _loc.Get(copy ? _loc.DropCopyTitle : _loc.DropMoveTitle),
-            _loc.Format(copy ? _loc.DropCopyMessage : _loc.DropMoveMessage, srcData.Name, dest.Name),
+            _loc.Format(copy ? _loc.DropCopyMessage : _loc.DropMoveMessage, srcData.Name, dst.Name),
             MH.UI.Res.IconQuestion,
             true)) != 1)
           return;
