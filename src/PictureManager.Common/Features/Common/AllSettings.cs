@@ -11,18 +11,18 @@ public sealed class AllSettings : ObservableObject {
   public List<ListItem> Groups { get; } = [];
 
   public AllSettings(Settings pmSettings, List<IPluginCore> plugins) {
-    Add(MH.UI.Res.IconImage, "Picture Manager", pmSettings);
-    AddPlugins(plugins);
+    _add(MH.UI.Res.IconImage, "Picture Manager", pmSettings);
+    _addPlugins(plugins);
   }
 
-  private void Add(string icon, string text, UserSettings settings) {
+  private void _add(string icon, string text, UserSettings settings) {
     All.Add(settings);
     Groups.Add(new(icon, text, settings));
     Groups.AddRange(settings.Groups);
   }
 
-  private void AddPlugins(List<IPluginCore> plugins) {
+  private void _addPlugins(List<IPluginCore> plugins) {
     foreach (var plugin in plugins.Where(x => x.Settings != null))
-      Add(plugin.Icon, plugin.Text, plugin.Settings!);
+      _add(plugin.Icon, plugin.Text, plugin.Settings!);
   }
 }
