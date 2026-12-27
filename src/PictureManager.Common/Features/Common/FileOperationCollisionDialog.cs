@@ -79,7 +79,7 @@ public sealed class FileOperationCollisionDialog : Dialog {
     ]; 
   }
 
-  public static async Task<(CollisionResult, string, RealMediaItemM?)> Open(FolderM src, FolderM dest, RealMediaItemM? srcMi, RealMediaItemM? dstMi, string fileName, RealMediaItemM? replacedMi) {
+  public static async Task<(CollisionResult, string, RealMediaItemM?)> Open(FolderM src, FolderM dst, RealMediaItemM? srcMi, RealMediaItemM? dstMi, string fileName, RealMediaItemM? replacedMi) {
     var result = CollisionResult.Skip;
     var outFileName = fileName;
     var outReplacedMi = replacedMi;
@@ -88,7 +88,7 @@ public sealed class FileOperationCollisionDialog : Dialog {
     _initThumb(dstMi);
 
     await Tasks.RunOnUiThread(async () => {
-      var cd = new FileOperationCollisionDialog(src, dest, srcMi, dstMi, outFileName);
+      var cd = new FileOperationCollisionDialog(src, dst, srcMi, dstMi, outFileName);
       result = (CollisionResult)await ShowAsync(cd);
       outFileName = cd.FileName;
       outReplacedMi = cd.DstFile.MediaItem;
