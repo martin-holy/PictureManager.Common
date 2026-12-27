@@ -161,7 +161,7 @@ public sealed class CommonSettings : ObservableObject, UserSettingsGroup {
   }
 
   private void _onCachePathChange(string value) {
-    if (value.Length < 4 || !value.StartsWith(":\\") || value.EndsWith("\\")) return;
+    if (value.Length < 4 || !value.StartsWith(":\\") || value.EndsWith('\\')) return;
     _cachePath = value;
     OnPropertyChanged(nameof(CachePath));
   }
@@ -170,7 +170,7 @@ public sealed class CommonSettings : ObservableObject, UserSettingsGroup {
     if (DirectorySelectFolders.Contains(dirPath)) return;
     var list = DirectorySelectFolders.ToList();
     list.Insert(0, dirPath);
-    DirectorySelectFolders = list.ToArray();
+    DirectorySelectFolders = [.. list];
     Core.Settings.Save();
   }
 }
