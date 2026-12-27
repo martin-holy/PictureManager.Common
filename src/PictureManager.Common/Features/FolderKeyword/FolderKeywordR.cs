@@ -41,7 +41,7 @@ public class FolderKeywordR : TreeRepository<FolderM> {
       fk.IsHidden = true;
   }
 
-  private void _loadRecursive(ITreeItem folder, ITreeItem fkRoot) {
+  private void _loadRecursive(FolderM folder, ITreeItem fkRoot) {
     foreach (var f in folder.Items.OfType<FolderM>()) {
       var fk = _getForFolder(f, fkRoot);
       _linkWithFolder(f, fk);
