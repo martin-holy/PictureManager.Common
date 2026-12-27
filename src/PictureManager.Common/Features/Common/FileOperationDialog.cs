@@ -65,10 +65,8 @@ public sealed class FileOperationDialog : Dialog {
   }
 
   ~FileOperationDialog() {
-    if (WorkCts != null) {
-      WorkCts.Dispose();
-      WorkCts = null;
-    }
+    WorkCts?.Dispose();
+    WorkCts = null;
   }
 
   public void SetWorkTask<T>(Task<T> work) {
