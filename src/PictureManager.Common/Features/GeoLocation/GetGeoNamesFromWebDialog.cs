@@ -44,7 +44,7 @@ public sealed class GetGeoNamesFromWebDialog : ProgressDialog<ImageM> {
   }
 
   public static async Task<bool> Open(ImageM[] items, CoreR coreR) {
-    items = items.Where(x => x.GeoLocation is { GeoName: null, Lat: not null, Lng: not null }).ToArray();
+    items = [.. items.Where(x => x.GeoLocation is { GeoName: null, Lat: not null, Lng: not null })];
     if (items.Length == 0) return false;
     await ShowAsync(new GetGeoNamesFromWebDialog(items, coreR));
     return true;
