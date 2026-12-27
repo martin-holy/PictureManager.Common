@@ -40,7 +40,7 @@ public sealed class TreeViewSearchVM : ObservableObject {
   private string _searchText = string.Empty;
   private bool _isOpen;
 
-  public string SearchText { get => _searchText; set { _searchText = value; OnPropertyChanged(); Search(); } }
+  public string SearchText { get => _searchText; set { _searchText = value; OnPropertyChanged(); _search(); } }
   public bool IsOpen { get => _isOpen; set { _isOpen = value; OnPropertyChanged(); } }
   public ObservableCollection<TreeViewSearchItemM> SearchResult { get; } = [];
 
@@ -50,14 +50,14 @@ public sealed class TreeViewSearchVM : ObservableObject {
 
   public TreeViewSearchVM(TreeViewCategoriesVM tvc) {
     _tvc = tvc;
-    OpenCommand = new(Open, Res.IconMagnify, _loc.Get(_loc.Open));
+    OpenCommand = new(_open, Res.IconMagnify, _loc.Get(_loc.Open));
     CloseCommand = new(() => IsOpen = false, MH.UI.Res.IconXCross, _loc.Get(_loc.Close));
-    NavigateToCommand = new(NavigateTo);
+    NavigateToCommand = new(_navigateTo);
 
     LocalizationManager.LanguageChanged += _localize;
   }
 
-  private void NavigateTo(TreeViewSearchItemM? item) {
+  private void _navigateTo(TreeViewSearchItemM? item) {
     if (item == null && SearchResult.Count > 0) item = SearchResult[0];
     if (item == null) return;
     _tvc.Select(item.Category.TreeView);
@@ -65,29 +65,29 @@ public sealed class TreeViewSearchVM : ObservableObject {
     IsOpen = false;
   }
 
-  private void Open() {
+  private void _open() {
     SearchText = string.Empty;
     IsOpen = true;
   }
 
-  private void Search() {
+  private void _search() {
     SearchResult.Clear();
     if (SearchText.Equals(string.Empty)) return;
 
     // People
-    AddToSearchResult(Core.R.Person.All
+    _addToSearchResult(Core.R.Person.All
       .Where(x => x.Name.Contains(SearchText, StringComparison.CurrentCultureIgnoreCase)
                   && Core.S.Viewer.CanViewerSee(x))
       .Select(x => new TreeViewSearchItemM(Res.IconPeople, x.Name, x, (x.Parent as CategoryGroupM)?.Name, Core.R.Person.Tree)));
 
     // Keywords
-    AddToSearchResult(Core.R.Keyword.All
+    _addToSearchResult(Core.R.Keyword.All
       .Where(x => x.Name.Contains(SearchText, StringComparison.CurrentCultureIgnoreCase)
                   && Core.S.Viewer.CanViewerSee(x))
       .Select(x => new TreeViewSearchItemM(Res.IconTag, x.Name, x, x.FullName, Core.R.Keyword.Tree)));
 
     // GeoNames
-    AddToSearchResult(Core.R.GeoName.All
+    _addToSearchResult(Core.R.GeoName.All
       .Where(x => x.Name.Contains(SearchText, StringComparison.CurrentCultureIgnoreCase))
       .Select(x => new TreeViewSearchItemM(Res.IconLocationCheckin, x.Name, x, x.FullName, Core.R.GeoName.Tree)));
 
@@ -102,10 +102,10 @@ public sealed class TreeViewSearchVM : ObservableObject {
       .Where(x => x.Name.Contains(SearchText, StringComparison.CurrentCultureIgnoreCase)
                   && x.Folders.All(f => Core.S.Viewer.CanViewerSee(f)))
       .Select(x => new TreeViewSearchItemM(Res.IconFolderPuzzle, x.Name, x, x.FullPath, Core.R.FolderKeyword.Tree.Category)));
-    AddToSearchResult(result);
+    _addToSearchResult(result);
   }
 
-  private void AddToSearchResult(IEnumerable<TreeViewSearchItemM> items) {
+  private void _addToSearchResult(IEnumerable<TreeViewSearchItemM> items) {
     foreach (var searchItem in items.OrderBy(x => x.Name))
       SearchResult.Add(searchItem);
   }
