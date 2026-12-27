@@ -24,6 +24,6 @@ public sealed class FolderS {
     foreach (var root in roots)
       root.LoadSubFolders(true);
 
-    return roots.SelectMany(x => x.Flatten()).Where(Core.S.Viewer.CanViewerSee).ToArray();
+    return [.. roots.SelectMany(x => x.Flatten()).Where(Core.S.Viewer.CanViewerSee)];
   }
 }
