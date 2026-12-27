@@ -67,7 +67,7 @@ public static class GroupByItems {
   public static GroupByItem<T> GetDatesInGroup<T>(IEnumerable<T> items) where T : MediaItemM =>
     items
       .GetDates()
-      .InGroup(_dateGroup, GroupMediaItemByDate);
+      .InGroup(_dateGroup, _groupMediaItemByDate);
 
   public static IEnumerable<GroupByItem<T>> GetDates<T>(this IEnumerable<T> items) where T : MediaItemM {
     var dates = items
@@ -83,14 +83,14 @@ public static class GroupByItems {
       }
 
       if (!string.IsNullOrEmpty(value))
-        yield return new(new DateM(Res.IconCalendar, value, key), GroupMediaItemByDate);
+        yield return new(new DateM(Res.IconCalendar, value, key), _groupMediaItemByDate);
     }
   }
 
   public static GroupByItem<SegmentM> GetSegmentSizesInGroup(IEnumerable<SegmentM> items) =>
     items
       .GetSegmentSizes()
-      .InGroup(_segmentSizeGroup, GroupSegmentBySize);
+      .InGroup(_segmentSizeGroup, _groupSegmentBySize);
 
   public static IEnumerable<GroupByItem<SegmentM>> GetSegmentSizes(this IEnumerable<SegmentM> items) {
     var groupSize = Core.Settings.Segment.GroupSize;
@@ -108,19 +108,19 @@ public static class GroupByItems {
           _segmentSizeGroups.Add(key, size);
         }
 
-        return new GroupByItem<SegmentM>(size, GroupSegmentBySize);
+        return new GroupByItem<SegmentM>(size, _groupSegmentBySize);
       });
   }
 
   public static IEnumerable<GroupByItem<T>> GetFolders<T>(IEnumerable<T> items)
     where T : MediaItemM =>
-    items.GetFolders().ToGroupByItemsAsTree<T>(GroupByFolder);
+    items.GetFolders().ToGroupByItemsAsTree<T>(_groupByFolder);
 
   public static IEnumerable<GroupByItem<PersonM>> GetFolders(IEnumerable<PersonM> items) =>
-    items.GetFolders().ToGroupByItemsAsTree<PersonM>(GroupByFolder);
+    items.GetFolders().ToGroupByItemsAsTree<PersonM>(_groupByFolder);
 
   public static IEnumerable<GroupByItem<SegmentM>> GetFolders(IEnumerable<SegmentM> items) =>
-    items.GetFolders().ToGroupByItemsAsTree<SegmentM>(GroupByFolder);
+    items.GetFolders().ToGroupByItemsAsTree<SegmentM>(_groupByFolder);
 
   public static IEnumerable<GroupByItem<T>> ToGroupByItemsAsTree<T>(this IEnumerable<FolderM> items, Func<T, object, bool> func)
     where T : class =>
@@ -128,10 +128,10 @@ public static class GroupByItems {
 
   public static IEnumerable<GroupByItem<T>> GetGeoNames<T>(IEnumerable<T> items)
     where T : MediaItemM =>
-    items.GetGeoNames().ToGroupByItemsAsTree<T>(GroupByGeoName);
+    items.GetGeoNames().ToGroupByItemsAsTree<T>(_groupByGeoName);
 
   public static IEnumerable<GroupByItem<SegmentM>> GetGeoNames(IEnumerable<SegmentM> items) =>
-    items.GetGeoNames().ToGroupByItemsAsTree<SegmentM>(GroupByGeoName);
+    items.GetGeoNames().ToGroupByItemsAsTree<SegmentM>(_groupByGeoName);
 
   public static IEnumerable<GroupByItem<T>> ToGroupByItemsAsTree<T>(this IEnumerable<GeoNameM> items, Func<T, object, bool> func)
     where T : class =>
@@ -141,12 +141,12 @@ public static class GroupByItems {
     items
       .GetPeople()
       .OrderBy(x => x.Name)
-      .ToGroupByItems<SegmentM, PersonM>(GroupByPerson);
+      .ToGroupByItems<SegmentM, PersonM>(_groupByPerson);
 
   public static GroupByItem<T> GetKeywordsInGroup<T>(IEnumerable<T> items) where T : class, IHaveKeywords =>
-    items.GetKeywords().ToGroupedGroupByItemsInGroup<T>(GroupByKeyword);
+    items.GetKeywords()._toGroupedGroupByItemsInGroup<T>(_groupByKeyword);
 
-  private static GroupByItem<T> ToGroupedGroupByItemsInGroup<T>(this IEnumerable<KeywordM> items, Func<T, object, bool> func)
+  private static GroupByItem<T> _toGroupedGroupByItemsInGroup<T>(this IEnumerable<KeywordM> items, Func<T, object, bool> func)
     where T : class =>
     items
       .ToGroupByItems(func)
@@ -155,12 +155,12 @@ public static class GroupByItems {
       .InGroup(Core.R.Keyword.Tree, func);
 
   public static GroupByItem<T> GetPeopleInGroup<T>(IEnumerable<T> items) where T : MediaItemM =>
-    items.GetPeople().ToGroupedGroupByItemsInGroup<T>(GroupByPerson);
+    items.GetPeople()._toGroupedGroupByItemsInGroup<T>(_groupByPerson);
 
   public static GroupByItem<SegmentM> GetPeopleInGroup(IEnumerable<SegmentM> items) =>
-    items.GetPeople().ToGroupedGroupByItemsInGroup<SegmentM>(GroupByPerson);
+    items.GetPeople()._toGroupedGroupByItemsInGroup<SegmentM>(_groupByPerson);
 
-  private static GroupByItem<T> ToGroupedGroupByItemsInGroup<T>(this IEnumerable<PersonM> items, Func<T, object, bool> func)
+  private static GroupByItem<T> _toGroupedGroupByItemsInGroup<T>(this IEnumerable<PersonM> items, Func<T, object, bool> func)
     where T : class =>
     items
       .OrderBy(x => x.Name)
@@ -180,59 +180,59 @@ public static class GroupByItems {
     ReferenceEquals(parameter, _peopleGroupsGroup) ||
     ReferenceEquals(parameter, item.Parent);
 
-  private static bool GroupMediaItemByDate(MediaItemM item, object parameter) =>
+  private static bool _groupMediaItemByDate(MediaItemM item, object parameter) =>
     ReferenceEquals(parameter, _dateGroup) ||
     (item.FileName.Length > 7 && 
      parameter is DateM date && 
      string.Equals(item.FileName[..8], date.Raw, StringComparison.Ordinal));
 
-  private static bool GroupByFolder(FolderM folder, object parameter) =>
+  private static bool _groupByFolder(FolderM folder, object parameter) =>
     parameter is FolderM f && folder.GetThisAndParents().Contains(f);
 
-  private static bool GroupByFolder(IEnumerable<FolderM> items, object parameter) =>
-    items.Any(x => GroupByFolder(x, parameter));
+  private static bool _groupByFolder(IEnumerable<FolderM> items, object parameter) =>
+    items.Any(x => _groupByFolder(x, parameter));
 
-  private static bool GroupByFolder(MediaItemM item, object parameter) =>
-    GroupByFolder(item.Folder, parameter);
+  private static bool _groupByFolder(MediaItemM item, object parameter) =>
+    _groupByFolder(item.Folder, parameter);
 
-  private static bool GroupByFolder(PersonM item, object parameter) =>
-    GroupByFolder(item.GetFolders(), parameter);
+  private static bool _groupByFolder(PersonM item, object parameter) =>
+    _groupByFolder(item.GetFolders(), parameter);
 
-  private static bool GroupByFolder(SegmentM item, object parameter) =>
-    GroupByFolder(item.MediaItem.Folder, parameter);
+  private static bool _groupByFolder(SegmentM item, object parameter) =>
+    _groupByFolder(item.MediaItem.Folder, parameter);
 
-  private static bool GroupByGeoName(GeoNameM? geoName, object parameter) =>
+  private static bool _groupByGeoName(GeoNameM? geoName, object parameter) =>
     geoName?.GetThisAndParents().Contains(parameter as GeoNameM) == true;
 
-  private static bool GroupByGeoName(MediaItemM item, object parameter) =>
-    GroupByGeoName(item.GeoLocation?.GeoName, parameter);
+  private static bool _groupByGeoName(MediaItemM item, object parameter) =>
+    _groupByGeoName(item.GeoLocation?.GeoName, parameter);
 
-  private static bool GroupByGeoName(SegmentM item, object parameter) =>
-    GroupByGeoName(item.MediaItem.GeoLocation?.GeoName, parameter);
+  private static bool _groupByGeoName(SegmentM item, object parameter) =>
+    _groupByGeoName(item.MediaItem.GeoLocation?.GeoName, parameter);
 
-  private static bool GroupByPerson(PersonM? person, object parameter) =>
+  private static bool _groupByPerson(PersonM? person, object parameter) =>
     ReferenceEquals(parameter, person) ||
     ReferenceEquals(parameter, person?.Parent);
 
-  private static bool GroupByPerson(IEnumerable<PersonM> items, object parameter) =>
+  private static bool _groupByPerson(IEnumerable<PersonM> items, object parameter) =>
     ReferenceEquals(parameter, Core.R.Person.Tree) ||
-    items.Any(x => GroupByPerson(x, parameter));
+    items.Any(x => _groupByPerson(x, parameter));
 
-  private static bool GroupByPerson(this MediaItemM item, object parameter) =>
-    GroupByPerson(item.GetPeople(), parameter);
+  private static bool _groupByPerson(this MediaItemM item, object parameter) =>
+    _groupByPerson(item.GetPeople(), parameter);
 
-  private static bool GroupByPerson(this SegmentM item, object parameter) =>
+  private static bool _groupByPerson(this SegmentM item, object parameter) =>
     ReferenceEquals(parameter, Core.R.Person.Tree) || 
-    GroupByPerson(item.Person, parameter);
+    _groupByPerson(item.Person, parameter);
 
-  private static bool GroupSegmentBySize(SegmentM item, object parameter) =>
+  private static bool _groupSegmentBySize(SegmentM item, object parameter) =>
     ReferenceEquals(parameter, _segmentSizeGroup) ||
     (parameter is SizeM size && size.Fits((int)item.Size));
 
-  private static bool GroupByKeyword(IEnumerable<KeywordM> items, object parameter) =>
+  private static bool _groupByKeyword(IEnumerable<KeywordM> items, object parameter) =>
     ReferenceEquals(parameter, Core.R.Keyword.Tree) ||
     items.SelectMany(x => x.GetThisAndParents<ITreeItem>()).Contains(parameter);
 
-  private static bool GroupByKeyword(this IHaveKeywords item, object parameter) =>
-    GroupByKeyword(item.GetKeywords(), parameter);
+  private static bool _groupByKeyword(this IHaveKeywords item, object parameter) =>
+    _groupByKeyword(item.GetKeywords(), parameter);
 }
