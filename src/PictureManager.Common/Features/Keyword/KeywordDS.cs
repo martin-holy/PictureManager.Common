@@ -1,12 +1,8 @@
 ﻿using MH.Utils.DB;
 using MH.Utils.DB.DataSources;
-using MH.Utils.Localization;
 using MH.Utils.Tree;
-using PictureManager.Common.Features.CategoryGroup;
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Reflection;
 
 namespace PictureManager.Common.Features.Keyword;
 
@@ -15,24 +11,6 @@ namespace PictureManager.Common.Features.Keyword;
 /// </summary>
 public sealed class KeywordDS(CoreR coreR, KeywordR repository)
   : CsvTreeDataSource<KeywordM, KeywordR, int>(coreR.DB, "Keywords", 3, repository) {
-
-  internal static class _loc {
-    private static readonly Assembly _assembly = typeof(_loc).Assembly;
-
-    private const string _prefix = "Keywords.";
-    public const string AutoAddedGroupName = _prefix + "AutoAddedGroupName";
-
-    static _loc() {
-      LocalizationManager.Register(_assembly, [
-        (AutoAddedGroupName, "Auto Added")
-      ]);
-    }
-
-    public static void Register() { }
-
-    public static string Get(string key) =>
-      LocalizationManager.Get(_assembly, key);
-  }
 
   private readonly CoreR _coreR = coreR;
   private const string _notFoundRecordNamePrefix = "Not found ";
@@ -79,13 +57,7 @@ public sealed class KeywordDS(CoreR coreR, KeywordR repository)
   public override void LinkReferences() {
     _coreR.CategoryGroup.DataSource.LinkGroups(Repository.Tree, AllDict);
     _linkTree(Repository.Tree, x => x);
-
-    // TODO this might belong to the KeywordR
-    // group for keywords automatically added from MediaItems metadata
-    var gName = _loc.Get(_loc.AutoAddedGroupName);
-    Repository.Tree.AutoAddedGroup = Repository.Tree.Items
-      .OfType<CategoryGroupM>().SingleOrDefault(x => x.Name.Equals(gName))
-        ?? _coreR.CategoryGroup.ItemCreate(Repository.Tree, gName);
+    Repository.Tree.SetAutoAddedGroup(_coreR.CategoryGroup);
   }
 
   public List<KeywordM>? Link(string csv, ICsvRepositoryDataSource seeker) =>

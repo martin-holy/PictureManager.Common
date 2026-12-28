@@ -14,10 +14,12 @@ public sealed class KeywordTreeCategory : TreeCategory<KeywordM, CategoryGroupM>
 
     private const string _prefix = "Keywords.";
     public const string Title = _prefix + "Tree.Title";
+    public const string AutoAddedGroupName = _prefix + "AutoAddedGroupName";
 
     static _loc() {
       LocalizationManager.Register(_assembly, [
-        (Title, "Keywords")
+        (Title, "Keywords"),
+        (AutoAddedGroupName, "Auto Added")
       ]);
     }
 
@@ -49,4 +51,11 @@ public sealed class KeywordTreeCategory : TreeCategory<KeywordM, CategoryGroupM>
     (!(dst is ITreeGroup ? dst : dst!.Parent!).Items
        .Any(x => x.Name.Equals(srcItem.Name, StringComparison.OrdinalIgnoreCase)) ||
      (dst is not ITreeGroup && ReferenceEquals(srcItem.Parent, dst.Parent)));
+
+  internal void SetAutoAddedGroup(CategoryGroupR cgR) {
+    // group for keywords automatically added from MediaItems metadata
+    var gName = _loc.Get(_loc.AutoAddedGroupName);
+    AutoAddedGroup = Items.OfType<CategoryGroupM>().SingleOrDefault(x => x.Name.Equals(gName))
+                   ?? cgR.ItemCreate(this, gName);
+  }
 }
