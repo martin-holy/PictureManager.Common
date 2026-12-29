@@ -31,7 +31,6 @@ public static class Registration {
     Features.GeoName.GeoNameR._loc.Register();
     Features.GeoName.GeoNameTreeCategory._loc.Register();
     Features.GeoName.GeoNameVM._loc.Register();
-    Features.Keyword.KeywordDS._loc.Register();
     Features.Keyword.KeywordR._loc.Register();
     Features.Keyword.KeywordTreeCategory._loc.Register();
     Features.MediaItem.Image.CompressImagesDialog._loc.Register();
